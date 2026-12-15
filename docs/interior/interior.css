@@ -84,6 +84,9 @@
   .angles label.check {white-space:normal;max-width:85px}
 }
 .motion {padding-bottom:6px}
+.gainTrack {display:flex;align-items:center;gap:8px;margin-top:5px}
+.layout .gainTrack input {margin:0;flex:1;min-width:0}
+#ampLimit {font-size:11px;white-space:nowrap;color:var(--muted)}
 .options {border:0;gap:6px 14px;padding-top:5px;flex-wrap:wrap}
 .options .depth {flex:1;min-width:250px}
 .options .note {flex-basis:100%;margin-top:0}

@@ -95,7 +95,7 @@ async function choose() {
     $('status').hidden = true;
     if (saved && saved.order === order && saved.li >= 0 && saved.li < saved.ri && saved.ri < grid.m.length) {
       auto = saved.auto;
-      gain = saved.gain;
+      requestedGain = saved.requestedGain ?? saved.gain;
       requestedThickness = saved.thickness ?? defaultThickness;
       setView(saved.map, false);
       region(saved.region, saved.li, saved.ri);
@@ -135,6 +135,8 @@ function unpack(s, wide = false) {
 }
 let mode, grid, li, ri, first, last, lo, hi, probe, playing = false, past, frameId, turning = false, brush = null, mesh = null, frame = null;
 const maxGain = 500_000;
+const latitude = 35, latitudeSteps = 42, sinLatitude = Math.sin(latitude * deg);
+let layers, gainLimit, requestedGain = 1;
 const defaultThickness = +$('thickness').defaultValue;
 let requestedThickness = defaultThickness, stretch = 1;
 let limits, auto = true, gain = 1, peakFraction, minWidth, span, place, wholeAxis, detailAxis;
@@ -181,6 +183,7 @@ function decodeProfiles() {
     mode.q = unpack(mode.q, true);
     mode.h = unpack(mode.h);
     mode.r = unpack(mode.r);
+    prepareMotionBounds();
   }
   $('stats').innerHTML = [
     'Peak core shift <strong>' + lengthText(mode.com) + '</strong>',
@@ -278,14 +281,14 @@ function select(l, r, manual = false) {
   $('width').setAttribute('aria-valuetext', $('widthval').textContent);
   limits = { r: 0, h: 0 };
   for (let i = li; i <= ri; i++) {
-    limits.r = Math.max(limits.r, mode.r[i] * Math.sin(35 * deg));
+    limits.r = Math.max(limits.r, mode.r[i] * sinLatitude);
     limits.h = Math.max(limits.h, mode.h[i]);
   }
   for (let k of ['r', 'h']) {
     $(k + 'min').textContent = '−' + lengthText(limits[k]);
     $(k + 'max').textContent = '+' + lengthText(limits[k]);
   }
-  scaleMotion();
+  layers = sampleLayers();
   scaleThickness();
   drawWhole();
   update();
@@ -297,16 +300,113 @@ function centered(m, width, manual = false) {
   select(i, Math.max(i + 1, nearest(x + w, grid.m)), manual);
 }
 
+// Use the same material faces for the geometric limit and for rendering.
+function sampleLayers() {
+  const samp = new Set([li, ri]), outer = grid.x[ri];
+  if (ri - li <= 168) {
+    for (let i = li; i <= ri; i++)
+      samp.add(i);
+  }
+  else {
+    for (let i = 1; i < 84; i++) {
+      samp.add(Math.round(dot(li, ri, i / 84)));
+      samp.add(nearest(dot(grid.x[li], outer, i / 84), grid.x));
+    }
+  }
+  return [...samp].sort((a, b) => a - b);
+}
+
+function meanRadius(i) {
+  return grid.x[ri] - stretch * (grid.x[ri] - grid.x[i]);
+}
+
+// The pulse and the complex dipole state are interpolated linearly in phase.
+// The extrema of a component and of its differences are bounded at the knots.
+// Take differences before absolute values so a translation costs no strain.
+function differenceBound(a, i, b, j) {
+  const left = grid[a], right = grid[b];
+  let bound = 0;
+  for (let k = 0; k < grid.p; k++)
+    bound += Math.abs(left[i * grid.p + k] - right[j * grid.p + k]) * mode.qMax[k];
+  return Math.min(bound, mode[a][i] + mode[b][j]);
+}
+
+function prepareMotionBounds() {
+  const n = grid.x.length;
+  if (!grid.compression) {
+    // Largest fractional decrease in each gap on the full mass grid.
+    grid.compression = new Float64Array(n);
+    for (let j = 0; j < grid.ph.length; j++) {
+      const volumes = pulseVolumes(j, 0, n - 1);
+      let prev = pulseRadius(volumes, 0);
+      for (let i = 1; i < n; i++) {
+        const x = pulseRadius(volumes, i);
+        const contraction = 1 - (x - prev) / (grid.x[i] - grid.x[i - 1]);
+        grid.compression[i] = Math.max(grid.compression[i], contraction);
+        prev = x;
+      }
+    }
+  }
+  // The modulus bounds every Blazhko phase, including phases between frames.
+  mode.qMax = new Float64Array(grid.p);
+  for (let j = 0; j < mode.q.length; j += 2) {
+    const k = (j / 2) % grid.p;
+    mode.qMax[k] = Math.max(mode.qMax[k], Math.hypot(mode.q[j], mode.q[j + 1]));
+  }
+  mode.radialSlope = new Float64Array(n);
+  for (let i = 1; i < n; i++)
+    mode.radialSlope[i] = differenceBound('r', i, 'r', i - 1) / (1000 * (grid.x[i] - grid.x[i - 1]));
+}
+
+function motionLimit(pulse, dip) {
+  let inward = 0, compression = 0, tilt = 0, shear = 0;
+  for (let i = li + 1; i <= ri; i++) {
+    const radial = (pulse ? grid.compression[i] : 0) + (dip ? sinLatitude * mode.radialSlope[i] : 0);
+    compression = Math.max(compression, radial / stretch);
+  }
+  // A dipole translates each sphere by h along the axis and changes its
+  // radius by (r - h) sin(latitude). A uniform shift can cross the origin.
+  for (let k = 0; k < layers.length; k++) {
+    const i = layers[k], radius = 1000 * meanRadius(i);
+    if (radius > 0) {
+      const shape = dip ? differenceBound('r', i, 'h', i) : 0;
+      const shift = dip && i === li ? differenceBound('r', i, 'r', 0) : 0;
+      tilt = Math.max(tilt, shape / radius);
+      inward = Math.max(inward, ((pulse ? grid.peak[i] : 0) + sinLatitude * Math.max(shape, shift)) / radius);
+    }
+    if (dip && k > 0) {
+      const j = layers[k - 1], gap = 1000 * stretch * (grid.x[i] - grid.x[j]);
+      shear = Math.max(shear, differenceBound('h', i, 'h', j) / gap);
+    }
+  }
+  // Keep the meridian triangles oriented even when layers slide sideways.
+  // For gain g, require (1 - g*inward)(1 - g*closing) > g²*coupling.
+  // The half step accounts for each straight chord between latitude samples.
+  const halfStep = latitude * deg / latitudeSteps;
+  const closing = compression + shear * Math.tan(halfStep);
+  const coupling = shear * tilt / Math.cos(halfStep);
+  // Leave a 5% margin below the first possible zero. Always allow 1×.
+  const rate = (inward + closing + Math.hypot(inward - closing, 2 * Math.sqrt(coupling))) / 2;
+  return clamp(.95 / rate, 1, maxGain);
+}
+
 function scaleMotion() {
   const kind = $('motion').value, outer = grid.x[ri] * 1000;
+  const pulse = kind !== 'dip', dip = kind !== 'pulse';
   let peak = 0;
   for (let i = li; i <= ri; i++) {
-    const radial = (kind === 'dip' ? 0 : grid.peak[i]) + (kind === 'pulse' ? 0 : mode.r[i] * Math.sin(35 * deg));
-    peak = Math.max(peak, Math.hypot(radial, kind === 'pulse' ? 0 : mode.h[i]));
+    const radial = (pulse ? grid.peak[i] : 0) + (dip ? mode.r[i] * sinLatitude : 0);
+    peak = Math.max(peak, Math.hypot(radial, dip ? mode.h[i] : 0));
   }
   peakFraction = peak / outer;
-  gain = clamp(auto ? .138 / peakFraction : gain, 1, maxGain);
-  $('amp').value = Math.log(gain) / Math.log(maxGain);
+  gainLimit = motionLimit(pulse, dip);
+  gain = clamp(auto ? .138 / peakFraction : requestedGain, 1, gainLimit);
+  $('amp').disabled = gainLimit === 1;
+  $('amp').value = gainLimit === 1 ? 0 : Math.log(gain) / Math.log(gainLimit);
+  $('ampLimit').textContent = 'Max ' + multiplier(gainLimit);
+  $('scaleNote').textContent = gainLimit === 1
+    ? 'This selection is limited to 1×. Expand thin layers or choose a different interval.'
+    : 'The maximum keeps the layers in order throughout the cycle. Drag to rotate.';
   labelGain();
 }
 
@@ -331,20 +431,32 @@ function scaleThickness() {
   $('thick').textContent = 'Mean thickness ' + length + '   ·   ' +
     (stretch > 1 ? 'Thickness shown at ' + multiplier(stretch) : 'True layer proportions');
   mesh = null;
+  scaleMotion();
 }
 
 function labelGain() {
-  $('scaleNote').textContent = gain * peakFraction > .23
-    ? 'View zoomed out to fit the motion. Extreme exaggeration can fold the shell.'
-    : 'Drag to rotate. Motion scales up to 500,000×. Colors show dipole displacement.';
   $('ampval').textContent = multiplier(gain);
-  $('amp').setAttribute('aria-valuetext', multiplier(gain));
+  $('amp').setAttribute('aria-valuetext', multiplier(gain) + ', maximum ' + multiplier(gainLimit));
   $('auto').classList.toggle('active', auto);
   $('auto').setAttribute('aria-pressed', String(auto));
   $('physical').classList.toggle('active', !auto && gain === 1);
 }
 // Interpolate the mechanical solution in phase, and recover the moving
 // Lagrangian radii in volume on the original parent grid at both samples.
+
+function pulseVolumes(sample, left, right) {
+  const n = grid.parent.length, volumes = new Float64Array(n);
+  for (let k = grid.idx[left] - 1; k <= grid.idx[right]; k++) {
+    const x = grid.x[grid.parent[k]] + .001 * grid.dr[sample * n + k];
+    volumes[k] = x * x * x;
+  }
+  return volumes;
+}
+
+function pulseRadius(volumes, i) {
+  const k = grid.idx[i];
+  return Math.cbrt(dot(volumes[k - 1], volumes[k], grid.frac[i]));
+}
 
 function signed() {
   const ph = +$('pulse').value, b = +$('beat').value;
@@ -357,12 +469,7 @@ function signed() {
     q[k] = cb * dot(mode.q[l], mode.q[r], f) - sb * dot(mode.q[l + 1], mode.q[r + 1], f);
   }
   const z = { r: new Float64Array(last + 1), h: new Float64Array(last + 1), p: new Float64Array(last + 1) };
-  const N = grid.parent.length, v0 = new Float64Array(N), v1 = new Float64Array(N);
-  for (let k = grid.idx[first] - 1; k <= grid.idx[last]; k++) {
-    let x = grid.x[grid.parent[k]], l = x + .001 * grid.dr[(j - 1) * N + k], r = x + .001 * grid.dr[j * N + k];
-    v0[k] = l * l * l;
-    v1[k] = r * r * r;
-  }
+  const v0 = pulseVolumes(j - 1, first, last), v1 = pulseVolumes(j, first, last);
   for (let i = first; i <= last; i++) {
     let r = 0, h = 0;
     for (let k = 0, n = i * grid.p; k < grid.p; k++) {
@@ -371,7 +478,7 @@ function signed() {
     }
     z.r[i] = r;
     z.h[i] = h;
-    const k = grid.idx[i], t = grid.frac[i], x = Math.cbrt(dot(v0[k - 1], v0[k], t)), y = Math.cbrt(dot(v1[k - 1], v1[k], t));
+    const x = pulseRadius(v0, i), y = pulseRadius(v1, i);
     z.p[i] = 1000 * dot(x - grid.x[i], y - grid.x[i], f);
   }
   return z;
@@ -404,25 +511,14 @@ function faces(z) {
 
 function buildMesh(W, H, az, el, margin) {
   const ca = Math.cos(az * deg), sa = Math.sin(az * deg), ce = Math.cos(el * deg), se = Math.sin(el * deg);
-  const pts = [], tri = [], edges = [], samp = new Set([li, ri]), outer = grid.x[ri];
-  if (ri - li <= 168) {
-    for (let i = li; i <= ri; i++)
-      samp.add(i);
-  }
-  else {
-    for (let i = 1; i < 84; i++) {
-      samp.add(Math.round(dot(li, ri, i / 84)));
-      samp.add(nearest(dot(grid.x[li], outer, i / 84), grid.x));
-    }
-  }
-  const layers = [...samp].sort((a, b) => a - b);
+  const pts = [], tri = [], edges = [], outer = grid.x[ri];
   let xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
   function panel(n, m, fun, id) {
     const o = pts.length;
     for (let j = 0; j <= m; j++)
       for (let i = 0; i <= n; i++) {
         let [ix, lon, lat] = fun(i, j), u = lon * deg, v = lat * deg, cv = Math.cos(v), sv = Math.sin(v);
-        const rad = 1 - stretch * ((outer - grid.x[ix]) / outer), U = Math.cos(u) * ca + Math.sin(u) * sa, T = Math.cos(u) * sa - Math.sin(u) * ca;
+        const rad = meanRadius(ix) / outer, U = Math.cos(u) * ca + Math.sin(u) * sa, T = Math.cos(u) * sa - Math.sin(u) * ca;
         const rx = cv * U, ry = sv * ce - cv * T * se, rz = cv * T * ce + sv * se;
         const hx = -sv * U, hy = cv * ce + sv * T * se, hz = -sv * T * ce + cv * se;
         const x = rad * rx, y = rad * ry;
@@ -444,11 +540,11 @@ function buildMesh(W, H, az, el, margin) {
           edges.push(k - 1, k);
       }
   }
-  const M = 36, N = 42, D = layers.length - 1;
+  const M = 36, N = latitudeSteps, D = layers.length - 1;
   for (let k = 0; k < 2; k++) {
-    panel(M, N, (i, j) => [k ? ri : li, 60 * i / M, -35 + 70 * j / N], k);
-    panel(D, N, (i, j) => [layers[i], 60 * k, -35 + 70 * j / N], 2 + k);
-    panel(M, D, (i, j) => [layers[j], 60 * i / M, 70 * k - 35], 4 + k);
+    panel(M, N, (i, j) => [k ? ri : li, 60 * i / M, latitude * (2 * j / N - 1)], k);
+    panel(D, N, (i, j) => [layers[i], 60 * k, latitude * (2 * j / N - 1)], 2 + k);
+    panel(M, D, (i, j) => [layers[j], 60 * i / M, latitude * (2 * k - 1)], 4 + k);
   }
   const S = Math.min((W - 6) / (xmax - xmin + 2 * margin), (H - 6) / (ymax - ymin + 2 * margin));
   for (let p of pts) {
@@ -861,13 +957,14 @@ $('width').oninput = () => {
 $('width').onchange = $('width').onlostpointercapture = () => { widthAnchor = null; };
 $('amp').oninput = () => {
   auto = false;
-  gain = maxGain ** +$('amp').value;
+  requestedGain = gainLimit ** +$('amp').value;
+  gain = requestedGain;
   labelGain();
   drawShell(frame);
 };
 $('physical').onclick = () => {
   auto = false;
-  gain = 1;
+  requestedGain = 1;
   scaleMotion();
   drawShell(frame);
 };
@@ -967,7 +1064,7 @@ viewSession.remember(['mode', 'az', 'el', 'edges', 'ghost', 'stretch', 'motion',
   if ($('panels').hidden) return null;
   return {
     order: +$('mode').value, region: $('region').value, li, ri, probe, gain, auto, playing,
-    thickness: requestedThickness,
+    requestedGain, thickness: requestedThickness,
     map: document.querySelector('.mapSwitch .active').id, guide: $('guide').open
   };
 });
