@@ -1,0 +1,23 @@
+main {max-width:1100px;margin:auto}
+video {display:block;width:100%;height:auto;aspect-ratio:1400/924;max-height:76vh;object-fit:contain;background:#fff}
+:root[data-dark] video {filter:invert(1) hue-rotate(180deg) brightness(.94)}
+figcaption {flex-wrap:wrap;gap:7px;padding:10px 0;border-top:1px solid var(--line)}
+.links {display:flex;gap:20px}
+section p:not(.intro p) {margin:10px 0;max-width:95ch}
+.scroll {max-width:100%;overflow:auto}
+table {width:100%;border-collapse:collapse;font-size:17px;white-space:nowrap}
+td,th {padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);font-weight:normal}
+th:first-child {text-align:left}
+thead {color:var(--muted)}
+.chosen {background:var(--soft)}
+@media (max-width:660px) {
+  .choose {flex-wrap:wrap}
+  .choose select {max-width:100%;font-size:13px}
+  .intro {gap:7px}
+  video {max-height:none}
+}
+.transport:not([hidden]) {display:flex;gap:10px;align-items:center;padding:10px 0}
+.transport input {flex:1;min-width:45px}
+.transport output {width:65px;text-align:right;font-variant-numeric:tabular-nums}
+#play {min-width:66px}
+@media (max-width:480px) {.transport:not([hidden]) {gap:6px}.transport button {font-size:13px;padding:6px}.transport output {font-size:15px;width:53px}}

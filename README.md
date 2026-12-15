@@ -22,6 +22,12 @@ On the V783 Cyg scale the polar temperature rises 4.61% above the radial solutio
 
 The [downloads](https://debraheem.github.io/blazhko_modulation_visualizer/dipole.html#downloads) include MP4, GIF, PDF and CSV files for both amplitude choices. The CSV files give one row per surface sample at each of 40 evenly spaced Blazhko phases and the phase of the temperature peak. The radial displacement is positive outward at the positive pole. Horizontal displacement is positive toward that pole at the equator. Brightening is positive for an increase in light. Only this last quantity depends on viewing angle. The downloads use 60°.
 
+## [Model 2742](https://debraheem.github.io/blazhko_modulation_visualizer/2742.html)
+
+Choose one of six growing dipoles or combine the two fastest-growing ones. The left column reconstructs the selected OGLE modulation in the I band. The right column uses the calculated periods of model 2742. The observed variation of maximum light fixes the displayed scale. Fitting both amplitudes together changes their values relative to the individual fits.
+
+The [OGLE Galactic bulge archive](https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/blg/rrlyr/) supplies the comparison photometry (Soszyński et al. [2014](https://arxiv.org/abs/1410.1542), [2019](https://arxiv.org/abs/2001.00025)). The model uses the Bessell I response from the [SVO Filter Profile Service](https://svo2.cab.inta-csic.es/theory/fps/index.php?id=Generic/Bessell.I). Only rendered comparisons are included here.
+
 ## What the model calculates
 
 The surface motion and temperature perturbation come from the growing dipole in a full-star Floquet calculation on radial cycle 489. The coupled static GYRE modes have orders (0, 221) and (1, 202). The radial period is 0.677151 d. The dipole phase advances by 16.342° per radial period and the beat takes 14.916875 d. We set the dipole amplitude by matching the variation of maximum light in a pole-on view. The linear calculation does not predict saturation.

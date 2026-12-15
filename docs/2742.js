@@ -1,0 +1,72 @@
+'use strict';
+const get = id => document.getElementById(id);
+const theme = get('theme');
+const dark = matchMedia('(prefers-color-scheme: dark)');
+const params = new URLSearchParams(location.search);
+function applyTheme() {
+  document.documentElement.toggleAttribute('data-dark', theme.value === 'dark' || (theme.value === 'auto' && dark.matches));
+}
+if (['light', 'dark'].includes(params.get('theme'))) theme.value = params.get('theme');
+dark.addEventListener('change', applyTheme);
+theme.addEventListener('change', applyTheme);
+applyTheme();
+const menu = get('mode');
+const player = document.querySelector('video');
+const two = get('interpret').textContent;
+function show() {
+  const key = menu.value;
+  const cells = get(key).cells;
+  const base = '2742/' + key;
+  const play = !player.paused && !player.ended;
+  if (player.getAttribute('src') !== base + '.mp4') {
+    player.pause();
+    player.poster = base + '.png';
+    player.src = base + '.mp4';
+    if (play) player.play().catch(() => {});
+  }
+  get('movie').href = base + '.mp4';
+  get('still').href = base + '.pdf';
+  get('detail').textContent = 'OGLE-BLG-RRLYR-' + cells[2].textContent + '  ·  ' + cells[3].textContent + ' d observed, ' + cells[1].textContent + ' d in the model';
+  get('interpret').textContent = key === 'double' ? two : 'The comparison spans one model beat. The OGLE curve advances with its measured period. Replay returns both to the start.';
+  document.querySelectorAll('tbody tr').forEach(row => row.classList.toggle('chosen', row.id === key));
+}
+if (Array.from(menu.options).some(o => o.value === params.get('mode'))) menu.value = params.get('mode');
+menu.addEventListener('change', () => {
+  show();
+  if (location.protocol.startsWith('http')) {
+    const url = new URL(location.href);
+    url.searchParams.set('mode', menu.value);
+    history.replaceState(null, '', url);
+  }
+});
+show();
+const playButton = get('play');
+const scrub = get('scrub');
+function update() {
+  const fraction = player.duration ? player.currentTime / player.duration : 0;
+  scrub.value = fraction;
+  const days = parseFloat(get(menu.value).cells[1].textContent);
+  get('elapsed').textContent = (fraction * days).toFixed(1) + ' d';
+  playButton.textContent = player.ended ? 'Replay' : player.paused ? 'Play' : 'Pause';
+}
+player.controls = false;
+document.querySelector('.transport').hidden = false;
+for (const ev of ['timeupdate','loadedmetadata','play','pause','ended','emptied']) player.addEventListener(ev, update);
+function toggle() {
+  if (player.paused) player.play().catch(() => { player.controls = true; });
+  else player.pause();
+}
+playButton.onclick = toggle;
+player.onclick = toggle;
+scrub.oninput = () => {
+  if (Number.isFinite(player.duration)) player.currentTime = Number(scrub.value) * player.duration;
+};
+get('expand').onclick = async () => {
+  if (player.requestFullscreen) {
+    player.controls = true;
+    try { await player.requestFullscreen(); } catch { player.controls = false; }
+  } else if (player.webkitEnterFullscreen) player.webkitEnterFullscreen();
+};
+if (!player.requestFullscreen && !player.webkitEnterFullscreen) get('expand').hidden = true;
+document.addEventListener('fullscreenchange', () => { player.controls = document.fullscreenElement === player; });
+update();

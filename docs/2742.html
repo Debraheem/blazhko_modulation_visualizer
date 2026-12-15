@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Compare six growing dipole modes in RR Lyrae model 2742 to OGLE stars. Follow two simultaneous Blazhko modulations and their contributions to the light curve.">
+<title>Model 2742 · Blazhko modulation</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="2742.css">
+<script src="2742.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="identity"><img src="mark.svg" alt="" width="38" height="38"><h1>Blazhko modulation</h1></div>
+  <nav aria-label="Sections"><a href="index.html">← Surface viewer</a><a href="dipole.html">Dipole plots</a><a href="#calibration">Amplitudes</a></nav>
+  <label class="theme">Theme <select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</header>
+<main>
+<section id="viewer">
+  <div class="intro">
+    <div><h2>One dipole or two?</h2><p>Model 2742, cycle 317 &nbsp; · &nbsp; <i>P</i>₀ = 0.623420 d &nbsp; · &nbsp; OGLE <i>I</i> band</p></div>
+    <label class="choose">Dipole <select id="mode"><option value="double">Double · 262.51 + 87.72 d</option>
+<option value="g194">(0, 194) · 262.51 d</option>
+<option value="g195">(0, 195) · 87.72 d</option>
+<option value="g196">(0, 196) · 52.38 d</option>
+<option value="g197">(0, 197) · 37.34 d</option>
+<option value="g198">(0, 198) · 28.90 d</option>
+<option value="g199">(0, 199) · 23.55 d</option>
+</select></label>
+  </div>
+  <figure>
+    <video width="1400" height="924" controls playsinline preload="metadata" poster="2742/double.png" src="2742/double.mp4" aria-label="OGLE and model light curves, pulse shapes and brightening at the same elapsed time"></video>
+    <div class="transport" hidden>
+      <button type="button" class="primary" id="play">Play</button>
+      <input id="scrub" aria-label="Elapsed days" type="range" min="0" max="1" value="0" step=".0001">
+      <output for="scrub" id="elapsed">0.0 d</output>
+      <button type="button" id="expand">Full screen</button>
+    </div>
+    <figcaption><span id="detail" aria-live="polite">OGLE-BLG-RRLYR-14592 and the two fastest-growing dipoles</span>
+      <span class="links"><a href="2742/double.mp4" id="movie" download>Save MP4</a><a href="2742/double.pdf" id="still">Still PDF</a></span>
+    </figcaption>
+  </figure>
+  <p class="caption">Read down either column. The black curves follow maximum and minimum light. The middle row compares one pulse with its mean shape. The bottom row gives the difference in millimagnitudes. Positive values mean brighter. The animation advances both columns by the same number of days.</p>
+  <p class="caption" id="interpret">The dashed and dash-dotted curves separate the two contributions. Black gives their sum. The shorter modulation makes 2.99 turns per long model beat and 2.81 in the OGLE reconstruction. Replay starts both clocks over.</p>
+</section>
+<section id="calibration"><h2>What sets the amplitude?</h2>
+  <p>We measure how the brightness at the peak of each pulse varies through the modulation. We scale the polar temperature perturbation of each dipole to reproduce the first Fourier semiamplitude of that variation. For the double we adjust both scales together. The initial phases align the changes at maximum light. Each period comes from its own calculation or measurement.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Periods and fitted amplitudes">
+  <table><thead><tr><th scope="col">(<i>n</i><sub>p</sub>, <i>n</i><sub>g</sub>)</th><th scope="col">Model (d)</th><th scope="col">OGLE ID</th><th scope="col">OGLE (d)</th><th scope="col">Peak light (mmag)</th><th scope="col">Polar Δ<i>T</i>/<i>T</i> (%)</th></tr></thead><tbody><tr id="double"><th scope="row"><a href="?mode=double#viewer">(0, 194) and (0, 195)</a></th><td>262.51 + 87.72</td><td>14592</td><td>244.31 + 87.01</td><td>45.09 + 68.80</td><td>9.93 + 19.13</td></tr>
+<tr id="g194"><th scope="row"><a href="?mode=g194#viewer">(0, 194)</a></th><td>262.51</td><td>23113</td><td>263.94</td><td>39.91</td><td>16.36</td></tr>
+<tr id="g195"><th scope="row"><a href="?mode=g195#viewer">(0, 195)</a></th><td>87.72</td><td>14592</td><td>87.01</td><td>71.43</td><td>21.23</td></tr>
+<tr id="g196"><th scope="row"><a href="?mode=g196#viewer">(0, 196)</a></th><td>52.38</td><td>11088</td><td>53.35</td><td>23.06</td><td>11.06</td></tr>
+<tr id="g197"><th scope="row"><a href="?mode=g197#viewer">(0, 197)</a></th><td>37.34</td><td>30575</td><td>37.33</td><td>38.46</td><td>15.71</td></tr>
+<tr id="g198"><th scope="row"><a href="?mode=g198#viewer">(0, 198)</a></th><td>28.90</td><td>08507</td><td>28.54</td><td>35.39</td><td>14.91</td></tr>
+<tr id="g199"><th scope="row"><a href="?mode=g199#viewer">(0, 199)</a></th><td>23.55</td><td>11710</td><td>23.64</td><td>24.78</td><td>11.65</td></tr>
+</tbody></table></div>
+  <p class="caption">The table abbreviates OGLE-BLG-RRLYR identifiers to their final five digits. The two entries in the first row are listed in order of decreasing period. The orders identify the static dipole contributing most strongly on the low-frequency side. The same star supplies the 87 d comparison alone and in the double.</p>
+  <p>In model 2742 the largest changes occur on the rising branch, about 18 minutes before mean maximum light. They are considerably sharper than the variations in the fitted OGLE curves. Matching the peak therefore leaves a visible discrepancy in the pulse shape.</p>
+  <p class="caption">The six growing modes come from the linear Floquet analysis of a full-amplitude radial pulsation. The examples assume a pole-on view, uniform intensity and a blackbody spectrum through the Bessell <i>I</i> band. We use 100 harmonics for the model. The large temperature scales illustrate the linear response. The calculation leaves saturation and mode selection open.</p>
+</section>
+<section><h2>Photometry and model</h2>
+  <p>We selected comparison stars by pulsation and modulation period. The left column shows Fourier reconstructions, with the indicated modulation components retained. The photometry alone does not identify their angular degrees.</p>
+  <p class="caption"><a href="https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/blg/rrlyr/">OGLE Collection of Variable Stars</a> · Soszyński et al. <a href="https://arxiv.org/abs/1410.1542">2014</a>, <a href="https://arxiv.org/abs/2001.00025">2019</a> · <a href="https://svo2.cab.inta-csic.es/theory/fps/index.php?id=Generic/Bessell.I">SVO Filter Profile Service</a> · Bessell (1990)</p>
+</section>
+</main>
+<footer><span>© 2026 Ebraheem Farag. Please <a href="https://github.com/Debraheem/blazhko_modulation_visualizer#citation">cite this viewer</a> if you use its figures or results.</span><a href="https://github.com/Debraheem/blazhko_modulation_visualizer">Source on GitHub</a><a href="#viewer">Back to the plots ↑</a></footer>
+</body>
+</html>
