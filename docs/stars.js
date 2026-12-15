@@ -31,6 +31,7 @@ function syncLinks() {
   const suffix = options.size ? '?' + options : '';
   if ($('dipolePlots')) $('dipolePlots').href = 'dipole.html' + suffix;
   if ($('back')) $('back').href = 'index.html' + suffix;
+  if ($('spectraLink')) $('spectraLink').href = 'index.html' + suffix + '#spectra';
   if ($('equations')) $('equations').href = 'index.html' + suffix + '#physics';
   $('allModes').href = '2742.html' + (series[selectedStar].ng ? '?mode=' + selectedStar : '');
   if (location.protocol.startsWith('http') && location.search !== suffix)

@@ -1,0 +1,33 @@
+#spectra .topline,.spectrumControls,.spectraNotes {display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.spectrumControls label {gap:7px}
+.spectrumPlots {margin-block:20px 10px}
+.spectrumPlots figcaption {align-items:baseline}
+.spectrumPlots svg {width:100%;display:block;overflow:visible}
+.spectrumPlots text {fill:var(--ink);font-size:16px}
+.spectrumPlots .powerLabel {fill:currentColor;font-size:17px}
+.spectrumPlots .axis {stroke:var(--ink);fill:none;stroke-width:1.2}
+.spectrumPlots .origin {stroke:var(--muted);stroke-dasharray:5 4}
+.spectrumPlots .peak {stroke:currentColor;stroke-width:2}
+#sideResult {margin:4px 0 9px}
+.spectraNotes {justify-content:space-between;font-size:16px}
+.spectraNotes .downloads {display:flex;gap:16px;white-space:nowrap}
+@media (min-width:741px) and (max-width:1180px){
+  .spectrumPlots figcaption {align-items:flex-start;flex-direction:column}
+}
+@media (max-width:1100px) {
+  header {flex-wrap:wrap}
+  nav {order:3;flex:1 1 100%;justify-content:space-between;flex-wrap:wrap;row-gap:7px}
+}
+@media (max-width:520px){
+  .spectrumControls {gap:8px}
+  .spectrumControls label {font-size:13px}
+  .spectrumControls select {max-width:140px}
+  .spectrumPlots figcaption {align-items:flex-start;flex-direction:column}
+}
+
+.spectrumControls label[hidden] {display:none}
+.spectrumPlots figcaption {border:0;padding:0 0 5px}
+.spectraNotes a {white-space:normal}
+.powerMath {margin:20px 0;border-top:1px solid var(--line);padding-top:15px}
+.powerMath summary {cursor:pointer;color:var(--blue);font-size:20px}
+.powerMath p {margin:9px 0}

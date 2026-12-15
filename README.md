@@ -13,6 +13,16 @@ Choose one of four reference stars to follow a growing dipole on the full-amplit
 
 The orders label the leading low-frequency component of the model dipole. Photometry alone cannot identify the mode of the observed star. At each modulation phase we find the brightest point of the pulse. The semiamplitude of the first Fourier harmonic of these maxima sets the pole-on model scale. We choose phase zero at the bright maximum of the fitted sinusoid.
 
+## [Power in the Blazhko side peaks](https://debraheem.github.io/blazhko_modulation_visualizer/#spectra)
+
+The two panels show the power on either side of the fundamental or one of its harmonics. Each panel uses the pulsation frequency of its own light curve. Choose the star on the surface viewer or select V355 Lyr or V450 Lyr in the spectra section. The [2742 comparisons](https://debraheem.github.io/blazhko_modulation_visualizer/2742.html#spectra) include all six dipoles and both periods of the double modulation in OGLE-14592.
+
+The spectra use cycles 489 and 317 with the revised GYRE treatment of the local temperature gradient and the convective response at cell faces (82a7200d). We use the original stellar fits and determine the pole-on dipole amplitude again from the first harmonic of maximum light. The movies, surface viewer and earlier period tables retain their original solutions.
+
+A single dipole changes both the amplitude and phase of the fundamental in the light curve. Each change alone gives equal power in the two side peaks to first order. Their interference increases the power in one peak and decreases it in the other. The relative phase follows from the computed dipole. Neither peak is fitted separately.
+
+[Six comparisons (PDF)](docs/spectra.pdf) · [Side-peak powers (CSV)](docs/spectra.csv) · [Model 2742 and OGLE (CSV)](docs/spectra-2742.csv)
+
 ## Using the viewer
 
 The viewer opens at 60° so both hemispheres are visible. The left disk shows the dipole displacement as a percentage of the mean stellar radius.

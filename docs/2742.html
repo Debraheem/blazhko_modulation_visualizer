@@ -11,11 +11,14 @@
 <link rel="stylesheet" href="style.css?v=6">
 <link rel="stylesheet" href="2742.css?v=3">
 <script src="2742.js?v=3" defer></script>
+<link rel="stylesheet" href="spectra.css">
+<script defer src="spectra-data.js"></script>
+<script defer src="spectra.js"></script>
 </head>
 <body>
 <header>
   <div class="identity"><img src="mark.svg" alt="" width="38" height="38"><h1>Blazhko modulation</h1></div>
-  <nav aria-label="Sections"><a id="surfaceLink" href="index.html">← Surface viewer</a><a id="phaseLink" href="dipole.html">Dipole plots</a><a href="#calibration">Amplitudes</a></nav>
+  <nav aria-label="Sections"><a id="surfaceLink" href="index.html">← Surface viewer</a><a id="phaseLink" href="dipole.html">Dipole plots</a><a href="#spectra">Spectra</a><a href="#calibration">Amplitudes</a></nav>
   <label class="theme">Theme <select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 </header>
 <main>
@@ -48,6 +51,38 @@
   </figure>
   <p class="caption">Read down either column. The black curves follow maximum and minimum light. The middle row compares one pulse with its mean shape. The bottom row gives the difference in millimagnitudes. Positive values mean brighter. The animation advances both columns by the same number of days.</p>
   <p class="caption" id="interpret" aria-live="polite">Each column follows its own pulsation and modulation periods.</p>
+</section>
+<section id="spectra" aria-labelledby="spectrumTitle">
+  <div class="topline">
+    <h2 id="spectrumTitle">Power in the Blazhko side peaks</h2>
+    <div class="spectrumControls">
+      <label hidden>Double modulation <select id="spectrumComponent">
+        <option value="194">Long period · (0, 194)</option>
+        <option value="195">Short period · (0, 195)</option>
+      </select></label>
+      <label>Frequency <select id="spectrumHarmonic">
+        <option value="1">f₀</option><option value="2">2f₀</option><option value="3">3f₀</option>
+        <option value="4">4f₀</option><option value="5">5f₀</option><option value="6">6f₀</option><option value="7">7f₀</option>
+      </select></label>
+    </div>
+  </div>
+  <p class="caption">Each panel is centered on the fundamental frequency <i>f</i>₀ of its own light curve or on the selected harmonic. The two peaks lie 1/<i>P</i><sub>B</sub> on either side, where <i>P</i><sub>B</sub> is the modulation period. A sinusoid of semiamplitude <i>A</i> contributes power <i>A</i>²/2.</p>
+  <div class="grid spectrumPlots">
+    <figure class="obs">
+      <figcaption><h3 id="fitTitle"></h3><span id="fitPeriods"></span></figcaption>
+      <svg id="fitSpectrum" role="img"></svg>
+    </figure>
+    <figure class="mod">
+      <figcaption><h3 id="modelTitle"></h3><span id="modelPeriods"></span></figcaption>
+      <svg id="modelSpectrum" role="img"></svg>
+    </figure>
+  </div>
+  <p id="sideResult" aria-live="polite"></p>
+  <p>A single dipole produces unequal side peaks without rotation. As the dipole drifts in phase relative to the radial pulsation, it changes both the amplitude and the phase of the fundamental in the light curve. To first order, either change alone gives equal power on both sides. Their relative phase determines where the two contributions add and where they partly cancel. We scale each dipole to the modulation of maximum light. For the double modulation we fit both amplitudes together and show one pair of peaks at a time.</p>
+  <div class="spectraNotes">
+    <p class="caption">The spectra use the revised GYRE calculation viewed pole-on. The movies and table below use the earlier model results. Available harmonics extend to the order fitted for each star, up to seven.</p>
+    <span class="downloads"><a href="spectra-2742.csv" download>Model 2742 and OGLE powers (CSV)</a></span>
+  </div>
 </section>
 <section id="calibration"><h2>What sets the amplitude?</h2>
   <p>We find the brightest point of the pulse at each modulation phase. We then fit a sinusoid to the variation of maximum light. The semiamplitude of that sinusoid, <i>A</i>₁, sets the dipole scale in a pole-on view. We keep the radial pulsation unchanged. For the double we fit both components together.</p>

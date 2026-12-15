@@ -9,15 +9,18 @@
 <title>Blazhko modulation in an RR Lyrae star</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="spectra.css">
 <script defer src="series.js"></script>
 <script defer src="ogle.js"></script>
 <script defer src="stars.js"></script>
 <script defer src="viewer.js?v=6"></script>
+<script defer src="spectra-data.js"></script>
+<script defer src="spectra.js"></script>
 </head>
 <body>
 <header>
   <div class="identity"><img src="mark.svg" alt="" width="38" height="38"><h1>Blazhko modulation</h1></div>
-  <nav aria-label="Sections"><a id="dipolePlots" href="dipole.html">Dipole plots</a><a href="#cycles">Light curves</a><a href="#figures">Animations</a><a href="#physics">Equations</a><a id="allModes" href="2742.html">Model 2742</a></nav>
+  <nav aria-label="Sections"><a id="dipolePlots" href="dipole.html">Dipole plots</a><a href="#cycles">Light curves</a><a href="#spectra">Spectra</a><a href="#figures">Animations</a><a href="#physics">Equations</a><a id="allModes" href="2742.html">Model 2742</a></nav>
   <label class="theme">Theme <select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 </header>
 <main>
@@ -96,6 +99,43 @@
     <canvas id="modeled" role="img" aria-label="Model light curve over the full beat with the selected viewing angle."></canvas></figure>
   <p class="caption" id="comparison"></p>
 </section>
+<section id="spectra" aria-labelledby="spectrumTitle">
+  <div class="topline">
+    <h2 id="spectrumTitle">Power in the Blazhko side peaks</h2>
+    <div class="spectrumControls">
+      <label>Star <select id="spectrumStar">
+        <optgroup label="Surface comparisons">
+          <option value="V783">V783 Cyg</option><option value="ZCVn">Z CVn</option>
+          <option value="OGLE02456">OGLE-02456</option><option value="OGLE01078">OGLE-01078</option>
+        </optgroup>
+        <optgroup label="Additional spectra">
+          <option value="V355_short">V355 Lyr (short)</option><option value="V450">V450 Lyr</option>
+        </optgroup>
+      </select></label>
+      <label>Frequency <select id="spectrumHarmonic">
+        <option value="1">f₀</option><option value="2">2f₀</option><option value="3">3f₀</option>
+        <option value="4">4f₀</option><option value="5">5f₀</option><option value="6">6f₀</option><option value="7">7f₀</option>
+      </select></label>
+    </div>
+  </div>
+  <p class="caption">Each panel is centered on the fundamental frequency <i>f</i>₀ of its own light curve or on the selected harmonic. The two peaks lie 1/<i>P</i><sub>B</sub> on either side, where <i>P</i><sub>B</sub> is the modulation period. A sinusoid of semiamplitude <i>A</i> contributes power <i>A</i>²/2.</p>
+  <div class="grid spectrumPlots">
+    <figure class="obs">
+      <figcaption><h3 id="fitTitle"></h3><span id="fitPeriods"></span></figcaption>
+      <svg id="fitSpectrum" role="img"></svg>
+    </figure>
+    <figure class="mod">
+      <figcaption><h3 id="modelTitle"></h3><span id="modelPeriods"></span></figcaption>
+      <svg id="modelSpectrum" role="img"></svg>
+    </figure>
+  </div>
+  <p id="sideResult" aria-live="polite"></p>
+  <p>A single dipole produces unequal side peaks without rotation. As the dipole drifts in phase relative to the radial pulsation, it changes both the amplitude and the phase of the fundamental in the light curve. To first order, either change alone gives equal power on both sides. Their relative phase determines where the two contributions add and where they partly cancel. We scale the dipole to the observed modulation of maximum light. The calculated light curve then gives both peak powers without fitting either one.</p>
+  <div class="spectraNotes">
+    <p class="caption">The model spectra use the revised GYRE calculation at 0° (pole-on). The animations and light curves use the earlier calculation. <a href="#powerFormula">How we calculate power</a></p>
+    <span class="downloads"><a href="spectra.pdf" download>Six stars (PDF)</a><a href="spectra.csv" download>All powers (CSV)</a></span>
+  </div>
+</section>
 <section id="figures">
   <h2>Modulation at fixed pulsation phase</h2>
   <p class="caption">Figures 4 and 5 use model 2720 with the same ℓ = 1 dipole, (<i>n</i><sub>p</sub>, <i>n</i><sub>g</sub>) = (0, 221), scaled separately to each star. The gray bands show the range over one beat. Each 3.6 s loop uses a pole-on view.</p>
@@ -162,7 +202,15 @@
       <p id="photometry"></p>
     </article>
   </div>
-  <p class="caption sources">We fit the rectified Kepler photometry of <a href="https://doi.org/10.1088/0067-0049/213/2/31">Benkő et al. (2014)</a> with 18 pulsation harmonics for V783 Cyg and 14 for V355 Lyr. For Z CVn we reconstruct the <i>V</i>-band light curve using the coefficients in Table B1 of <a href="https://doi.org/10.1093/mnras/stx2737">Skarka et al. (2018)</a>. The two <a href="https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/blg/rrlyr/">OGLE</a> comparisons use Galactic bulge <i>I</i>-band photometry from Soszyński et al. (<a href="https://arxiv.org/abs/1410.1542">2014</a>, <a href="https://arxiv.org/abs/2001.00025">2019</a>) and a blackbody model through the <a href="https://svo2.cab.inta-csic.es/theory/fps/index.php?id=Generic/Bessell.I">Bessell <i>I</i> response</a>.</p>
+  <details id="powerFormula" class="powerMath" open>
+    <summary>How the light curve gives the two peak powers</summary>
+    <p>Expand the complex response <i>C</i>(ϕ) in pulsation phase. Its coefficients at integer orders <i>k</i> are</p>
+    <div class="eq"><i>C</i><sub>k</sub> = ∫₀¹ <i>C</i>(ϕ) <i>e</i><sup>−2πi<i>k</i>ϕ</sup> dϕ.</div>
+    <p>At the fundamental, the term with <i>k</i> = 1 varies at <i>f</i>₀ + 1/<i>P</i><sub>B</sub>. The term with <i>k</i> = −1 gives the lower peak at <i>f</i>₀ − 1/<i>P</i><sub>B</sub> when we take the real part. For <i>C</i> in mmag the two powers in mmag² are</p>
+    <div class="eq">Power at the lower peak = |<i>C</i><sub>−1</sub>|²/2, &nbsp; power at the upper peak = |<i>C</i><sub>1</sub>|²/2.</div>
+    <p>If the dipole response had the same phase throughout the pulse, these powers would be equal. The computed phase changes through the pulse. Multiplying the dipole by a single amplitude or shifting the origin of modulation phase leaves the power ratio unchanged.</p>
+  </details>
+  <p class="caption sources">We fit the rectified Kepler photometry of <a href="https://doi.org/10.1088/0067-0049/213/2/31">Benkő et al. (2014)</a> with 18 pulsation harmonics for V783 Cyg, 14 for V355 Lyr and 11 for V450 Lyr. For Z CVn we reconstruct the <i>V</i>-band light curve using the coefficients in Table B1 of <a href="https://doi.org/10.1093/mnras/stx2737">Skarka et al. (2018)</a>. The two <a href="https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/blg/rrlyr/">OGLE</a> comparisons use Galactic bulge <i>I</i>-band photometry from Soszyński et al. (<a href="https://arxiv.org/abs/1410.1542">2014</a>, <a href="https://arxiv.org/abs/2001.00025">2019</a>) and a blackbody model through the <a href="https://svo2.cab.inta-csic.es/theory/fps/index.php?id=Generic/Bessell.I">Bessell <i>I</i> response</a>.</p>
 </section>
 </main>
 <footer><span>© 2026 Ebraheem Farag. Please <a href="https://github.com/Debraheem/blazhko_modulation_visualizer#citation">cite this viewer</a> if you use its figures or results.</span><a href="https://github.com/Debraheem/blazhko_modulation_visualizer">Source on GitHub</a><a href="#viewer">Back to the model ↑</a></footer>
