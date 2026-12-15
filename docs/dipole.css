@@ -45,3 +45,8 @@ thead {border-top:1px solid var(--ink);font-size:16px;color:var(--muted)}
   figure:nth-of-type(2) figcaption>output {flex-basis:100%}
   figure:nth-of-type(3) h3 {font-size:15px}
 }
+.orders {color:var(--muted);white-space:nowrap}
+@media (max-width:600px) {
+  .orders {display:block}
+  #downloads td {padding-inline:3px}
+}

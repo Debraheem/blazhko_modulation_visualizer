@@ -5,18 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Measure the dipole temperature, surface displacements and brightening of RR Lyrae model 2720 at any pulsation and Blazhko phase.">
+<meta name="description" content="Measure the dipole temperature, surface displacements and brightening of RR Lyrae models 2720 and 2742 at any pulsation and Blazhko phase.">
 <title>Dipole plots · Blazhko modulation</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script defer src="series.js"></script>
-<script defer src="dipole.js?v=1"></script>
-<link rel="stylesheet" href="dipole.css?v=1">
+<script defer src="ogle.js"></script>
+<script defer src="stars.js"></script>
+<script defer src="dipole.js?v=2"></script>
+<link rel="stylesheet" href="dipole.css?v=2">
 </head>
 <body>
 <header>
   <div class="identity"><img src="mark.svg" alt="" width="38" height="38"><h1>Blazhko modulation</h1></div>
-  <nav aria-label="Sections"><a href="index.html">← Surface viewer</a><a href="#downloads">Downloads</a><a href="index.html#physics">Equations</a><a href="2742.html">Model 2742</a></nav>
+  <nav aria-label="Sections"><a id="back" href="index.html">← Surface viewer</a><a href="#downloads">Downloads</a><a id="equations" href="index.html#physics">Equations</a><a id="allModes" href="2742.html">Model 2742</a></nav>
   <label class="theme">Theme <select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 </header>
 <main>
@@ -24,9 +26,10 @@
 <section id="viewer">
   <div class="intro">
     <div><h2>The dipole through one Blazhko cycle</h2>
-    <p>Model 2720, cycle 489 &nbsp; · &nbsp; <i>P</i>₀ = 0.677151 d &nbsp; · &nbsp; <i>P</i><sub>beat</sub> = 14.917 d &nbsp; · &nbsp; ⟨<i>R</i>⟩ = 6.364 R☉</p></div>
-    <div class="choose"><span>Amplitude</span><div class="switch" role="group" aria-label="Amplitude calibration">
-      <button id="V783" aria-pressed="true">V783 Cyg</button><button id="ZCVn" aria-pressed="false">Z CVn</button></div></div>
+    <p><span id="modelInfo">Model 2720, cycle 489</span> <span class="sep">·</span> ℓ = 1, (<i>n</i><sub>p</sub>, <i>n</i><sub>g</sub>) = <span id="orders">(0, 221)</span><br><span id="periods"></span></p></div>
+    <div class="choose"><span>Compare with</span><div class="switch" role="group" aria-label="Reference star">
+      <button id="V783" aria-pressed="true">V783 Cyg</button><button id="ZCVn" aria-pressed="false">Z CVn</button>
+      <button id="OGLE02456" aria-pressed="false">OGLE-02456</button><button id="OGLE01078" aria-pressed="false">OGLE-01078</button></div></div>
   </div>
   <div class="controls">
     <div class="control">
@@ -58,17 +61,21 @@
 </section>
 <section id="downloads">
   <h2>Downloads</h2>
-  <p class="caption">Each animation covers one beat in 10 seconds. The right panels show the two hours around maximum light. The PDFs show five phases. The tables give all four quantities at the 748 distinct surface samples for 41 Blazhko phases.</p>
+  <p class="caption">Each animation covers one beat in 10 seconds. The right panels show the two hours around maximum light. The PDFs show five phases. Each CSV gives 41 Blazhko phases at the 748 distinct surface samples of model 2720 or the 716 of model 2742.</p>
   <table>
-    <thead><tr><th scope="col">Amplitude</th><th scope="col">Animation</th><th scope="col">Snapshots</th><th scope="col">Values</th></tr></thead>
+    <thead><tr><th scope="col">Star and mode</th><th scope="col">Animation</th><th scope="col">Snapshots</th><th scope="col">Values</th></tr></thead>
     <tbody>
-      <tr><th scope="row">V783 Cyg</th><td><a href="dipole/V783.mp4" download>MP4</a> &nbsp; <a href="dipole/V783.gif" download>GIF</a></td>
+      <tr><th scope="row">V783 Cyg <span class="orders">(0, 221)</span></th><td><a href="dipole/V783.mp4" download>MP4</a> &nbsp; <a href="dipole/V783.gif" download>GIF</a></td>
         <td><a href="dipole/V783_phases.pdf" download>PDF</a></td><td><a href="dipole/V783_values.csv" download>CSV</a></td></tr>
-      <tr><th scope="row">Z CVn</th><td><a href="dipole/ZCVn.mp4" download>MP4</a> &nbsp; <a href="dipole/ZCVn.gif" download>GIF</a></td>
+      <tr><th scope="row">Z CVn <span class="orders">(0, 221)</span></th><td><a href="dipole/ZCVn.mp4" download>MP4</a> &nbsp; <a href="dipole/ZCVn.gif" download>GIF</a></td>
         <td><a href="dipole/ZCVn_phases.pdf" download>PDF</a></td><td><a href="dipole/ZCVn_values.csv" download>CSV</a></td></tr>
+      <tr><th scope="row">OGLE-02456 <span class="orders">(0, 197)</span></th><td><a href="dipole/OGLE02456.mp4" download>MP4</a> &nbsp; <a href="dipole/OGLE02456.gif" download>GIF</a></td>
+        <td><a href="dipole/OGLE02456_phases.pdf" download>PDF</a></td><td><a href="dipole/OGLE02456_values.csv" download>CSV</a></td></tr>
+      <tr><th scope="row">OGLE-01078 <span class="orders">(0, 198)</span></th><td><a href="dipole/OGLE01078.mp4" download>MP4</a> &nbsp; <a href="dipole/OGLE01078.gif" download>GIF</a></td>
+        <td><a href="dipole/OGLE01078_phases.pdf" download>PDF</a></td><td><a href="dipole/OGLE01078_values.csv" download>CSV</a></td></tr>
     </tbody>
   </table>
-  <p class="caption">Both amplitude choices scale the same growing dipole to match the observed modulation of maximum light in a pole-on view. The downloads use a viewing angle of 60°. Only the brightening depends on that angle. The light curves use 100 pulsation harmonics. Kepler exposures average over 29.4 minutes.</p>
+  <p class="caption">V783 Cyg and Z CVn use the same dipole in model 2720. Each OGLE star uses a different dipole in model 2742. The order pair identifies the leading low-frequency component in the model. The downloads use a viewing angle of 60°. Only the brightening depends on that angle. The radial pulse uses 100 harmonics. The model dipole brightening uses 8 harmonics for OGLE-02456 and 9 for OGLE-01078. Kepler exposures average over 29.4 minutes. The surface quantities retain the native time sampling.</p>
 </section>
 </main>
 <footer><span>© 2026 Ebraheem Farag. Please <a href="https://github.com/Debraheem/blazhko_modulation_visualizer#citation">cite this viewer</a> if you use its figures or results.</span><a href="https://github.com/Debraheem/blazhko_modulation_visualizer">Source on GitHub</a><a href="#viewer">Back to the plots ↑</a></footer>

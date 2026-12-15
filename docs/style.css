@@ -179,3 +179,31 @@ footer {flex-wrap:wrap;border-top:1px solid var(--ink);padding:21px 0 32px}
   nav {order:3;flex:1 1 100%;justify-content:space-between;flex-wrap:wrap;row-gap:7px}
 }
 @media (max-width:420px){nav {font-size:13px;column-gap:7px}}
+
+/* Keep the same control order on the surface and dipole pages. */
+.switch button {min-width:0;padding-inline:14px}
+.switch button:not(:first-child):not(:last-child) {border-radius:0;border-left-width:0}
+.switch button:focus-visible {position:relative;z-index:1}
+.intro .choose {flex-shrink:0}
+.intro {flex-wrap:wrap}
+#orders,.passband {white-space:nowrap}
+.ogleTitle {margin:24px 0 0}
+.downloads {display:inline-flex;gap:14px}
+.ogleMovies {row-gap:14px}
+@media (max-width:1080px) {
+  .intro .choose {margin-left:auto}
+}
+@media (max-width:740px) {
+  .intro .choose {flex-wrap:wrap;gap:6px}
+  .switch {flex:1 1 auto;display:grid;grid-template-columns:1fr .8fr 1.2fr 1.2fr}
+  .switch button {padding-inline:5px}
+}
+@media (max-width:540px) {
+  .intro .choose>span {display:none}
+  .switch {width:100%}
+  .switch button {font-size:clamp(11px,3.3vw,14px);padding-inline:2px;min-height:40px}
+}
+@media(min-width:901px) and (max-width:1080px) {
+  .intro .choose>span {display:none}
+  .switch button {padding-inline:10px}
+}

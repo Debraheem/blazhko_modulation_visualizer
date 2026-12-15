@@ -12,11 +12,17 @@ theme.addEventListener('change', applyTheme);
 applyTheme();
 const menu = get('mode');
 const player = document.querySelector('video');
-const two = get('interpret').textContent;
+const two = 'The dashed and dash-dotted curves separate the two contributions. Black gives their sum. The shorter modulation makes 2.99 turns per long model beat and 2.81 in the OGLE reconstruction.';
 function show() {
   const key = menu.value;
   const cells = get(key).cells;
-  const base = '2742/' + key;
+  const interactive = key.startsWith('OGLE');
+  const base = (interactive ? 'figures/' : '2742/') + key;
+  const ref = interactive ? '?star=' + key + '&i=0' : '';
+  get('surfaceLink').href = 'index.html' + ref;
+  get('phaseLink').href = 'dipole.html' + ref;
+  get('gif').hidden = !interactive;
+  if (interactive) get('gif').href = base + '.gif';
   const play = !player.paused && !player.ended;
   if (player.getAttribute('src') !== base + '.mp4') {
     player.pause();
@@ -26,8 +32,9 @@ function show() {
   }
   get('movie').href = base + '.mp4';
   get('still').href = base + '.pdf';
-  get('detail').textContent = 'OGLE-BLG-RRLYR-' + cells[2].textContent + '  ·  ' + cells[3].textContent + ' d observed, ' + cells[1].textContent + ' d in the model';
-  get('interpret').textContent = key === 'double' ? two : 'The comparison spans one model beat. The OGLE curve advances with its measured period. Replay returns both to the start.';
+  get('detail').textContent = 'OGLE-BLG-RRLYR-' + cells[2].textContent + '  ·  ' + cells[0].textContent + '  ·  ' + cells[3].textContent + ' d observed, ' + cells[1].textContent + ' d in the model';
+  get('interpret').textContent = key === 'double' ? two : interactive ?
+    'Both columns have a first Fourier semiamplitude of ' + cells[4].textContent + ' mmag at maximum light. The dipole label gives the main low-frequency component of the model. The periods advance independently.' : 'The comparison spans one model beat. The OGLE curve advances with its measured period. Replay returns both to the start.';
   document.querySelectorAll('tbody tr').forEach(row => row.classList.toggle('chosen', row.id === key));
 }
 if (Array.from(menu.options).some(o => o.value === params.get('mode'))) menu.value = params.get('mode');

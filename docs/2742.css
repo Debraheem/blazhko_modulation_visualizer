@@ -21,3 +21,8 @@ thead {color:var(--muted)}
 .transport output {width:65px;text-align:right;font-variant-numeric:tabular-nums}
 #play {min-width:66px}
 @media (max-width:480px) {.transport:not([hidden]) {gap:6px}.transport button {font-size:13px;padding:6px}.transport output {font-size:15px;width:53px}}
+.links {flex-wrap:wrap;gap:8px 15px}
+#calibration h3 {margin-top:22px}
+@media(max-width:440px) {
+  .choose select {min-width:0;width:100%}
+}

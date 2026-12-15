@@ -1,9 +1,9 @@
 'use strict';
 
-// The two photometric fits use different passbands, amplitudes and phase origins.
-let D=series.V783, isV=false, temperatureSpan=0.05, tMin=5800, tRange=2100;
+// Each comparison has its own passband, time grid and amplitude calibration.
+let D=series.V783, info=referenceInfo("V783"), sectionGain=40, spanPercent=.5, temperatureSpan=0.05, tMin=5800, tRange=2100;
 // The two radius legends represent the same physical limits in different units.
-let radiusMode=false, radiusSpan, radiusLabels;
+let radiusMode=false, radiusSpan, radiusLabels, motionLimit, residualLimit;
 let c, ink, gray, rust, blue, line, paper, fill, soft;
 let day=0, active=false, last=0, scheduled=0;
 const $=id=>document.getElementById(id);
@@ -205,7 +205,7 @@ function key(cx,y,stops,labels){
   })
 }
 function section(x,y,v){
-  const gain=isV ? 15 : 40;
+  const gain=sectionGain;
   const r=v.R*24,u=v.u*24*gain,h=v.h*24*gain;
   // Normal and tangential displacements of 24 surface elements. To linear
   // order the meridian is a circle of unchanged radius centered at y-u.
@@ -254,12 +254,11 @@ function configureMap() {
   const field=$('field').value;
   radiusMode=field!=='temperature';
   const solar=field==='solar';
-  const spanPercent=isV ? 1.25 : .5;
   radiusSpan=D.meanRadius*spanPercent/100;
   radiusLabels=[-1,-.5,0,.5,1].map(f=>{
     if(f===0)return '0';
     if(solar)return signed(f*radiusSpan,4);
-    return signed(f*spanPercent,isV && abs(f)===.5 ? 3 : 2);
+    return signed(f*spanPercent,Number.isInteger(f*spanPercent*100) ? 2 : 3);
   });
   const mean=D.meanRadius.toFixed(3)+' R☉';
   $('dipole').setAttribute('aria-label',radiusMode
@@ -283,13 +282,13 @@ function disks(v) {
     $('polarValue').textContent='Positive pole  '+(solar?length+'  ('+percent+')':percent+'  ('+length+')');
   }else{
     label(260,410,'Dipole temperature change (%)',24);
-    key(260,433,managua,isV?['−12','−6','0','+6','+12']:['−5','−2.5','0','+2.5','+5']);
+    key(260,433,managua,[-1,-.5,0,.5,1].map(f=>f?signed(f*100*temperatureSpan,Number.isInteger(f*100*temperatureSpan)?0:1):'0'));
     $('polarValue').textContent='Positive pole  '+signed(100*v.temp,2)+'%';
   }
   prepare('star',520,492);
   sphere(260,201,v.R*26,v,1,gain,grid);
   label(260,410,'Surface temperature (K)',24);
-  key(260,433,kelvin,isV?['5700','6600','7500','8400']:['5800','6500','7200','7900']);
+  key(260,433,kelvin,[0,1,2,3].map(j=>String(tMin+j*tRange/3)));
   prepare('section',520,492);
   section(260,201,v);
   $('radius').textContent='Radius  '+v.R.toFixed(3)+' R☉';
@@ -309,9 +308,9 @@ function cycle(table,P,B,projection) {
   const peaks=[], bright=[], faint=[];
   for (let k=-1;k<=Math.ceil(B/P)+1;k++) {
     let best=Infinity, time=0;
-    for(let j=-2048;j<2048;j++) {
-      const t=(k+j/4096)*P;
-      const m=valueAt(table[((j+4096)%4096)*(N/4096)],t/B,projection);
+    for(let j=-N/2;j<N/2;j++) {
+      const t=(k+j/N)*P;
+      const m=valueAt(table[(j+N)%N],t/B,projection);
       if(m<best){best=m;time=t}
     }
     peaks.push(time);
@@ -346,12 +345,13 @@ function axes(id,xmax,disp=false) {
   const canvas=prepare(id,width,height,ratio);
   const X=small?52:61, Y=10, W=width-X-13, H=height-56;
   const xmin=single?-.2:0;
-  const lower=residual?(isV?-340:-100):disp?(isV?-60:-25):(isV?.48:.43);
-  const upper=(disp||residual)?-lower:(isV?-.97:-.7);
+  const isV=info.band==='V';
+  const lower=residual?-residualLimit[0]:disp?-motionLimit[0]:(isV?.48:.43);
+  const upper=(disp||residual)?-lower:(isV?-.97:info.ogle?-.74:-.7);
   const xs=x=>X+(x-xmin)*W/(xmax-xmin), ys=y=>Y+(upper-y)*H/(upper-lower);
   const fontSize=small?13:15;
   path([[X,Y],[X+W,Y],[X+W,Y+H],[X,Y+H],[X,Y]],ink,1.25);
-  const dy=residual?(isV?100:40):disp?(isV?20:10):(isV?.4:.2);
+  const dy=residual?residualLimit[1]:disp?motionLimit[1]:(isV?.4:.2);
   for(let j=Math.ceil(min(lower,upper)*4/dy-1e-8);j<=max(lower,upper)*4/dy+1e-8;j++){
     const value=j*dy/4,y=ys(value),n=j%4===0?6:3;
     if(n===6)label(X-8,y,value.toFixed(disp||residual?0:1).replace('-','−'),fontSize,ink,'right');
@@ -367,12 +367,12 @@ function axes(id,xmax,disp=false) {
   }
   label(X+W/2,height-11,single?'Pulsation phase':'Elapsed time (d)',fontSize+1);
   c.save();c.translate(10,Y+H/2);c.rotate(-PI/2);
-  if(!residual && !disp && !isV){
+  if(!residual && !disp && info.band==='Kepler'){
     label(-5,0,'Δm',fontSize+1,ink,'right');
     label(1,4,'Kp',fontSize-3);
     label(11,0,'(mag)',fontSize+1,ink,'left');
   }else{
-    label(0,0,residual?'Brightening (mmag)':disp?'Displacement (10³ km)':'ΔV (mag)',fontSize+1);
+    label(0,0,residual?'Brightening (mmag)':disp?'Displacement (10³ km)':'Δ'+info.band+' (mag)',fontSize+1);
   }
   c.restore();
   if(residual){
@@ -462,22 +462,51 @@ function paint() {
   $('modTimes').textContent=day.toFixed(2)+' / '+D.beat.toFixed(3)+' d';
 }
 function choose(key) {
+  const fraction=day/D.beat;
   D=series[key];
-  isV=key==='ZCVn';
-  const name=isV?'Z CVn':'V783 Cyg';
-  $('V783').setAttribute('aria-pressed',String(!isV));
-  $('ZCVn').setAttribute('aria-pressed',String(isV));
-  $('band').textContent=isV?'V-band':'Kepler';
-  $('pulseTitle').textContent=isV?'V-band light curve':'Kepler light curve';
-  for (const el of document.querySelectorAll('.ref')) el.textContent=name;
+  day=fraction*D.beat;
+  info=setReference(key);
+  const {name,band,model,orders,partner,ogle}=info;
+  const isV=band==='V';
+  const passband=band==='Kepler'?band:band+'-band';
+  $('band').textContent=passband;
+  $('pulseTitle').textContent=passband+' light curve';
+  for(const el of document.querySelectorAll('.ref')) el.textContent=name;
+  for(const el of document.querySelectorAll('.modelName')) el.textContent='Model '+model;
   $('days').max=D.beat;
-  updateDipoleLink();
   $('scale').textContent=(100*D.amplitude).toFixed(2)+'%';
-  $('factor').textContent='Dipole displacement ×'+(isV?15:40);
-  $('comparison').textContent=name+' pulsates every '+D.obsPeriod.toFixed(5)+' d and the model every '+D.period.toFixed(5)+' d. We scale the pole-on model to the '+D.target.toFixed(2)+' mmag semiamplitude of the variation of maximum light in '+name+'. The upper curve is a Fourier reconstruction. Changing the inclination affects only the model.';
-  temperatureSpan=isV?.12:.05;
-  tMin=isV?5700:5800;
-  tRange=isV?2700:2100;
+  $('drift').textContent=(360*D.period/D.beat).toFixed(3);
+  $('beatPeriod').textContent=D.beat.toFixed(3);
+  $('period').textContent=D.period.toFixed(6);
+  $('modeDescription').textContent='For the '+name+' comparison, the main low-frequency component has orders '+orders+' and the coupled high-frequency component has orders '+partner+'.';
+  $('photometry').textContent='The radial model uses 100 pulsation harmonics. '+(ogle?
+    'We fit the dipole brightening with '+D.modelOrder+' harmonics in pulsation phase. The OGLE fit uses '+D.order+' harmonics for the modulation. ':
+    isV?'':'The Kepler calculation averages each exposure over 29.4 minutes. ')+
+    'The surface uses all '+D.fields.length+' profiles in cycle '+info.cycle+'.';
+  $('calibrationNote').textContent=ogle?'The dipole brightening uses '+D.modelOrder+' harmonics. The surface shows all '+D.fields.length+' profiles.':'';
+  $('comparison').textContent=name+' pulsates every '+D.obsPeriod.toFixed(5)+' d and the model every '+D.period.toFixed(5)+' d. We scale the pole-on dipole to the '+D.target.toFixed(2)+' mmag first Fourier semiamplitude of maximum light in '+name+'. The upper curve is a Fourier reconstruction. Changing the inclination affects only the model.';
+  if(ogle) {
+    const r=Math.max(...D.fields.map(f=>Math.hypot(f[5],f[6])));
+    const h=Math.max(...D.fields.map(f=>Math.hypot(f[7],f[8])));
+    sectionGain=Math.min(40,Math.max(1,Math.floor(1.35/Math.max(r,h))));
+    spanPercent=Math.ceil(1000*r/D.meanRadius)/10;
+    temperatureSpan=Math.ceil(D.amplitude*100)/100;
+    tMin=100*Math.floor(Math.min(...D.fields.map(f=>f[2]*(1-Math.hypot(f[3],f[4]))))/100);
+    tRange=300*Math.ceil((Math.max(...D.fields.map(f=>f[2]*(1+Math.hypot(f[3],f[4]))))-tMin)/300);
+    const lim=Math.max(r,h)*695.7;
+    const step=lim>30?20:lim>15?10:5;
+    motionLimit=[step*Math.ceil(1.08*lim/step),step];
+    residualLimit=D.ng===197?[32,10]:[105,40];
+  }else{
+    sectionGain=isV?15:40;
+    spanPercent=isV?1.25:.5;
+    temperatureSpan=isV?.12:.05;
+    tMin=isV?5700:5800;
+    tRange=isV?2700:2100;
+    motionLimit=isV?[60,20]:[25,10];
+    residualLimit=isV?[340,100]:[100,40];
+  }
+  $('factor').textContent='Dipole displacement ×'+sectionGain;
   configureMap();
   pulses=samples.map(x=>[x,sample(x),phot(x),phot(x,D.obs)]);
   observedCycle=cycle(D.obs,D.obsPeriod,D.obsBeat,1);
@@ -485,18 +514,8 @@ function choose(key) {
   plotCache.clear();
   paint();
 }
-// Keep the selected amplitude, inclination and theme when opening the phase plots.
-function updateDipoleLink(){
-  const link=$('dipolePlots');
-  if(!link)return;
-  const options=new URLSearchParams();
-  if(isV)options.set('star','ZCVn');
-  if(+$('inc').value!==60)options.set('i',$('inc').value);
-  if($('theme').value!=='auto')options.set('theme',$('theme').value);
-  link.href='dipole.html'+(options.size?'?'+options:'');
-}
 function setTheme(){
-  updateDipoleLink();
+  syncLinks();
   const mode=$('theme').value;
   document.documentElement.toggleAttribute('data-dark',mode==='dark'||(mode==='auto'&&systemDark.matches));
   const css=getComputedStyle(document.documentElement);
@@ -527,10 +546,10 @@ $('go').onclick=()=>play(!active);
 $('reset').onclick=()=>{day=0;paint();play(true)};
 $('prev').onclick=()=>seek(day-D.period<0?day+floor((D.beat-day)/D.period)*D.period:day-D.period);
 $('next').onclick=()=>seek(day+D.period>D.beat?day-floor(day/D.period)*D.period:day+D.period);
-for(const [id,i] of [['pole',0],['edge',90],['far',180]])$(id).onclick=()=>{$('inc').value=i;updateDipoleLink();paint()};
+for(const [id,i] of [['pole',0],['edge',90],['far',180]])$(id).onclick=()=>{$('inc').value=i;syncLinks();paint()};
 for(const id of ['gain','mesh'])$(id).oninput=paint;
-$('inc').oninput=()=>{updateDipoleLink();paint()};
-for(const key of ['V783','ZCVn'])$(key).onclick=()=>choose(key);
+$('inc').oninput=()=>{syncLinks();paint()};
+for(const key of starKeys)$(key).onclick=()=>choose(key);
 $('field').onchange=()=>{configureMap();paint()};
 $('theme').onchange=setTheme;
 systemDark.addEventListener('change',setTheme);
@@ -563,6 +582,7 @@ document.addEventListener('visibilitychange',()=>{last=0});
 new IntersectionObserver(entries=>{
   if(entries[0].isIntersecting)paint();
 }).observe(document.querySelector('.disks'));
+initSettings();
 setTheme();
-choose('V783');
+choose(initialStar);
 play(!reducedMotion.matches);

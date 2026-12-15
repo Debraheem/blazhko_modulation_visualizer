@@ -19,7 +19,7 @@ function coefficients(model) {
       [1, 2].map(k => model.light.map(row => -1000 * row[k]))]
   };
 }
-const data = { V783: coefficients(series.V783), ZCVn: coefficients(series.ZCVn) };
+const data = Object.fromEntries(starKeys.map(k => [k, coefficients(series[k])]));
 const $ = s => document.getElementById(s), plots = [...document.querySelectorAll('canvas')];
 const sg = (y, d) => Math.abs(y) < 0.5 * Math.pow(10, -d) ? (0).toFixed(d) : (y < 0 ? '−' : '+') + Math.abs(y).toFixed(d);
 let D, b, x, lo, hi, zoom, ranges, playing = false, last, fields = [];
@@ -62,20 +62,30 @@ function setup() {
   $('x').min = Math.ceil(lo * 1e5) / 1e5;
   $('x').max = Math.floor(hi * 1e5) / 1e5;
   $('xlabel').textContent = (zoom ? 'Minutes' : 'Pulsation phase') + ' from mean maximum light';
+  const info = referenceInfo(selectedStar);
   let isZ = D === data.ZCVn, ang = +$('inc').value;
   $('angle').textContent = ang.toFixed(1) + '°';
   const proj = projection(ang);
   // Use fixed axes as the inclination varies, so the visible amplitude scales with cos(i).
   ranges = isZ ? [[13, 5], [zoom ? .83 : 1.33, zoom ? .4 : .5], [zoom ? 2200 : 8700, zoom ? 1000 : 4000], [344, 160]] :
     [[5.15, 2], [zoom ? .33 : .545, zoom ? .15 : .2], [zoom ? 890 : 3450, zoom ? 400 : 1500], [100, 40]];
-  $('band').textContent = isZ ? 'V' : 'Kepler';
-  $('peakNote').textContent = 'At Blazhko phase ' + D.b.toFixed(4) + ', the temperature change at the positive pole peaks ' + (-D.peak * D.minutes).toFixed(1) + ' minutes before maximum light. It stays above half its peak value for 27.7 minutes. Select “−80 to +40 min” to see the individual surface samples.';
+  $('band').textContent = info.band;
+  const minutes = -D.peak * D.minutes;
+  $('peakNote').textContent = 'At Blazhko phase ' + D.b.toFixed(4) + ', the temperature change at the positive pole peaks ' + Math.abs(minutes).toFixed(1) + ' minutes ' + (minutes<0?'after':'before') + ' mean maximum light. ' + (info.ogle ? 'The dipole brightening uses ' + series[selectedStar].modelOrder + ' harmonics. ' : 'The peak spans 27.7 minutes at half height. ') + 'Select “−80 to +40 min” to see individual surface samples.';
   fields = D.series.map(([a, c], i) => {
     let f = { a, c, light: i === 3, scale: i === 3 ? proj : 1 };
     let xs = i === 3 ? a.map((_, j) => j / a.length >= .8 ? j / a.length - 1 : j / a.length).sort((a, b) => a - b) : D.x;
     f.points = [lo, ...xs.filter(q => q > lo && q < hi), hi].map(q => { let [v, w] = value(f, q); return [q, v, w, Math.hypot(v, w)]; });
     return f;
   });
+  if (info.ogle) {
+    ranges = fields.map(f => {
+      const peak = Math.max(...f.points.map(p => p[3]));
+      const order = 10 ** Math.floor(Math.log10(peak / 2.5));
+      const step = [1, 2, 2.5, 5, 10].find(s => s * order >= peak / 2.5) * order;
+      return [peak * 1.10, step];
+    });
+  }
   draw();
 }
 
@@ -165,8 +175,9 @@ function draw() {
 
 function choose(key) {
   D = data[key];
-  for (const id of ['V783', 'ZCVn'])
-    $(id).setAttribute('aria-pressed', String(id === key));
+  const info = setReference(key);
+  const model = series[key];
+  $('periods').textContent = 'P₀ = ' + model.period.toFixed(6) + ' d  ·  Beat = ' + model.beat.toFixed(3) + ' d  ·  ⟨R⟩ = ' + D.radius.toFixed(3) + ' R☉';
   x = D.peak;
   b = D.b;
   setup();
@@ -182,12 +193,13 @@ $('play').onclick = () => { if (playing)
 $('b').oninput = () => { pause(); b = +$('b').value; draw(); };
 $('x').oninput = () => { x = +$('x').value; draw(); };
 $('peak').onclick = () => { pause(); x = D.peak; b = D.b; draw(); };
-for (const key of ['V783', 'ZCVn'])
+for (const key of starKeys)
   $(key).onclick = () => { pause(); choose(key); };
 $('inc').oninput = () => {
   const angle = +$('inc').value;
   $('angle').textContent = angle.toFixed(1) + '°';
   fields[3].scale = projection(angle);
+  syncLinks();
   draw();
 };
 $('view').onchange = setup;
@@ -208,6 +220,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden)
 const dark = matchMedia('(prefers-color-scheme: dark)');
 
 function setTheme() {
+  syncLinks();
   const mode = $('theme').value;
   document.documentElement.toggleAttribute('data-dark', mode === 'dark' || (mode === 'auto' && dark.matches));
   if (D)
@@ -216,10 +229,6 @@ function setTheme() {
 window.addEventListener('resize', draw);
 dark.addEventListener('change', setTheme);
 $('theme').onchange = setTheme;
-const options = new URLSearchParams(location.search);
-if (['dark', 'light'].includes(options.get('theme')))
-  $('theme').value = options.get('theme');
-if (options.has('i') && Number.isFinite(Number(options.get('i'))))
-  $('inc').value = options.get('i');
+initSettings();
 setTheme();
-choose(options.get('star') === 'ZCVn' ? 'ZCVn' : 'V783');
+choose(initialStar);
