@@ -8,9 +8,9 @@
 <meta name="description" content="Compare the changing surface of an RR Lyrae model with the light curves of V783 Cyg and Z CVn. Rotate the dipole axis and follow one beat.">
 <title>Blazhko modulation in an RR Lyrae star</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 <script defer src="series.js"></script>
-<script defer src="viewer.js?v=2"></script>
+<script defer src="viewer.js?v=3"></script>
 </head>
 <body>
 <header>
@@ -58,14 +58,25 @@
     <label><input type="checkbox" id="mesh" checked> Surface grid</label>
   </div>
   <div class="disks">
-    <figure><h3>Dipole alone</h3><p>Fixed mean radius</p><canvas id="dipole" width="520" height="492" role="img" aria-label="Dipole temperature perturbation relative to the radial background."></canvas><p class="reading" id="temperature"></p></figure>
+    <figure>
+      <h3>Dipole alone</h3>
+      <label class="map-choice">Color
+        <select id="field" aria-label="Quantity shown on the dipole disk">
+          <option value="temperature">Temperature change (%)</option>
+          <option value="percent">Radius change (% of mean)</option>
+          <option value="solar">Radius change (R☉)</option>
+        </select>
+      </label>
+      <canvas id="dipole" width="520" height="492" role="img" aria-label="Dipole temperature perturbation relative to the radial background."></canvas>
+      <p class="reading" id="polarValue"></p>
+    </figure>
     <figure><h3>Radial pulsation + dipole</h3><p id="radius"></p><canvas id="star" width="520" height="492" role="img" aria-label="Photospheric temperature on the pulsating surface in kelvin."></canvas><p class="reading" id="bright"></p></figure>
     <figure class="cut"><h3>Meridional section</h3><p id="factor"></p><canvas id="section" width="520" height="492" role="img" aria-label="Displaced meridian and radial-only circle, with the center of the star marked."></canvas><p class="reading" id="shift"></p></figure>
   </div>
   <div class="phases">
     <span>Pulsation phase <b id="phase"></b></span><span>Modulation phase <b id="beat"></b></span><span>Peak polar Δ<i>T</i> / <i>T</i> <b id="scale"></b></span>
   </div>
-  <p class="caption">Blue shows hotter regions and red shows cooler regions. The grid follows the surface material. The section passes through both poles. Magnification applies only to the dipole displacement. The signed signal is relative to the pole-on view.</p>
+  <p class="caption"><span id="mapNote"></span> The grid follows the surface material. The section stays edge-on at every inclination. Magnification affects only the drawn displacement. The signed signal is relative to the pole-on view.</p>
   <figure class="difference">
     <figcaption><h3>Brightening relative to the mean pulse</h3><span class="legend"><span class="obs ref">V783 Cyg</span><span class="mod">Model 2720</span></span></figcaption>
     <canvas id="difference" role="img" aria-label="Brightening in millimagnitudes at each pulsation phase. The shaded interval spans phases 0.30 to 0.50."></canvas>
@@ -133,6 +144,6 @@
   <p class="caption sources">We fit the rectified Kepler photometry of <a href="https://doi.org/10.1088/0067-0049/213/2/31">Benkő et al. (2014)</a> with 18 pulsation harmonics for V783 Cyg and 14 for V355 Lyr. For Z CVn we reconstruct the <i>V</i>-band light curve using the coefficients in Table B1 of <a href="https://doi.org/10.1093/mnras/stx2737">Skarka et al. (2018)</a>.</p>
 </section>
 </main>
-<footer><a href="https://github.com/Debraheem/blazhko_modulation_visualizer">Source on GitHub</a><a href="#viewer">Back to the model ↑</a></footer>
+<footer><span>© 2026 Ebraheem Farag. Please <a href="https://github.com/Debraheem/blazhko_modulation_visualizer#citation">cite this viewer</a> if you use its figures or results.</span><a href="https://github.com/Debraheem/blazhko_modulation_visualizer">Source on GitHub</a><a href="#viewer">Back to the model ↑</a></footer>
 </body>
 </html>

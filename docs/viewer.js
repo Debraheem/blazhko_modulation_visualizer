@@ -2,6 +2,8 @@
 
 // The two photometric fits use different passbands, amplitudes and phase origins.
 let D=series.V783, isV=false, temperatureSpan=0.05, tMin=5800, tRange=2100;
+// The two radius legends represent the same physical limits in different units.
+let radiusMode=false, radiusSpan, radiusLabels;
 let c, ink, gray, rust, blue, line, paper, fill, soft;
 let day=0, active=false, last=0, scheduled=0;
 const $=id=>document.getElementById(id);
@@ -57,9 +59,10 @@ function state(t,inc){
   return {phase,beat,A,B,C,S,R:f[1],T:f[2],temp:f[3]*A-f[4]*B,u:f[5]*A-f[6]*B,h:f[7]*A-f[8]*B,
           mean:p[0],dm:(p[1]*A-p[2]*B)*C};
 }
-// The two scales encode different physical fields. Intensity shading is for depth only.
+// Temperature uses red to blue. Displacement uses violet to teal. Shading gives depth.
 const anomaly=[[153,39,24],[219,97,48],[249,188,125],[250,244,222],[144,198,219],[54,135,190],[21,75,147]];
 const kelvin=[[190,63,26],[240,130,64],[254,193,116],[252,241,207],[193,219,228],[113,169,205],[50,102,158]];
+const displacement=[[83,39,127],[132,86,174],[197,171,215],[246,245,238],[157,219,204],[38,166,146],[0,96,90]];
 function palette(colors){
   let a=new Uint8ClampedArray(3*2049);
   for(let n=0;n<=2048;n++){
@@ -68,6 +71,7 @@ function palette(colors){
   }return a
 }
 const colors=[palette(anomaly),palette(kelvin)];
+const radiusColors=palette(displacement);
 // Draw into each visible canvas at its own pixel centers. WebKit can defer
 // drawImage from a reused canvas until a different disk has overwritten it.
 const diskSize=400;
@@ -77,9 +81,13 @@ const shading=Float32Array.from({length:4097},(_,j)=>.61+.39*Math.pow(j/4096,.60
 function sphere(cx,cy,r,v,kind,gain,grid){
   const scale=26, x0=cx, y0=cy-scale*v.u*v.S*gain;
   const image=diskImages[kind], rgba=image.data;
-  const pal=colors[kind];
+  const showRadius=kind===0 && radiusMode;
+  const pal=showRadius ? radiusColors : colors[kind];
   const base=kind ? (v.T-tMin)*2048/tRange : 1024;
-  const amp=kind ? v.T*v.temp*2048/tRange : v.temp*1024/temperatureSpan;
+  // The radial coefficient is in solar radii. The projection mu below is
+  // cos(colatitude) on the visible hemisphere. Never apply the geometry gain.
+  const polarFraction=showRadius ? v.u/radiusSpan : v.temp/temperatureSpan;
+  const amp=kind ? v.T*v.temp*2048/tRange : polarFraction*1024;
   const left=cx-diskSize/2, top=cy-diskSize/2;
   // Outside the current limb, transparent pixels reveal the page background.
   rgba.fill(0);
@@ -184,12 +192,42 @@ function section(x,y,v){
   label(x,471,'Dipole temperature change',22,gray);
 }
 
+function configureMap() {
+  const field=$('field').value;
+  radiusMode=field!=='temperature';
+  const solar=field==='solar';
+  const spanPercent=isV ? 1.25 : .5;
+  radiusSpan=D.meanRadius*spanPercent/100;
+  radiusLabels=[-1,-.5,0,.5,1].map(f=>{
+    if(f===0)return '0';
+    if(solar)return signed(f*radiusSpan,4);
+    return signed(f*spanPercent,isV && abs(f)===.5 ? 3 : 2);
+  });
+  const mean=D.meanRadius.toFixed(3)+' R☉';
+  $('dipole').setAttribute('aria-label',radiusMode
+    ? 'Dipole radial displacement in '+(solar?'solar radii':'percent of the mean stellar radius')+'. Violet is inward and teal is outward.'
+    : 'Dipole temperature perturbation relative to the radial background.');
+  $('mapNote').textContent=radiusMode
+    ? 'On the left, violet marks inward displacement and teal marks outward displacement from the radial pulsation alone. The percentage uses the mean radius of '+mean+'. The middle disk and section retain their temperature colors.'
+    : 'The left disk holds the background at the mean radius of '+mean+'. Blue shows hotter regions and red shows cooler regions.';
+}
+
 function disks(v) {
   const gain=+$('gain').value, grid=$('mesh').checked;
   prepare('dipole',520,492);
   sphere(260,201,D.meanRadius*26,v,0,gain,grid);
-  label(260,410,'Dipole temperature change (%)',24);
-  key(260,433,anomaly,isV?['−12','−6','0','+6','+12']:['−5','−2.5','0','+2.5','+5']);
+  if(radiusMode){
+    const solar=$('field').value==='solar';
+    label(260,410,solar?'Radial displacement (R☉)':'Radial displacement (% of mean radius)',23);
+    key(260,433,displacement,radiusLabels);
+    const length=signed(v.u,4)+' R☉';
+    const percent=signed(100*v.u/D.meanRadius,3)+'%';
+    $('polarValue').textContent='Positive pole  '+(solar?length+'  ('+percent+')':percent+'  ('+length+')');
+  }else{
+    label(260,410,'Dipole temperature change (%)',24);
+    key(260,433,anomaly,isV?['−12','−6','0','+6','+12']:['−5','−2.5','0','+2.5','+5']);
+    $('polarValue').textContent='Positive pole  '+signed(100*v.temp,2)+'%';
+  }
   prepare('star',520,492);
   sphere(260,201,v.R*26,v,1,gain,grid);
   label(260,410,'Surface temperature (K)',24);
@@ -197,7 +235,6 @@ function disks(v) {
   prepare('section',520,492);
   section(260,201,v);
   $('radius').textContent='Radius  '+v.R.toFixed(3)+' R☉';
-  $('temperature').textContent='Positive pole  '+signed(100*v.temp,2)+'%';
   $('bright').textContent='Brightening  '+signed(-1000*v.dm,1)+' mmag';
   $('shift').textContent='Polar shift  '+signed(695700*v.u,0)+' km';
 }
@@ -382,6 +419,7 @@ function choose(key) {
   temperatureSpan=isV?.12:.05;
   tMin=isV?5700:5800;
   tRange=isV?2700:2100;
+  configureMap();
   pulses=samples.map(x=>[x,sample(x),phot(x),phot(x,D.obs)]);
   observedCycle=cycle(D.obs,D.obsPeriod,D.obsBeat,1);
   projection=null;
@@ -422,6 +460,7 @@ $('next').onclick=()=>seek(day+D.period>D.beat?day-floor(day/D.period)*D.period:
 for(const [id,i] of [['pole',0],['edge',90],['far',180]])$(id).onclick=()=>{$('inc').value=i;paint()};
 for(const id of ['inc','gain','mesh'])$(id).oninput=paint;
 for(const key of ['V783','ZCVn'])$(key).onclick=()=>choose(key);
+$('field').onchange=()=>{configureMap();paint()};
 $('theme').onchange=setTheme;
 systemDark.addEventListener('change',setTheme);
 $('envelope').onchange=()=>{plotCache.clear();paint()};

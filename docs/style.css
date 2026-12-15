@@ -69,6 +69,13 @@ figcaption {flex-wrap:wrap;gap:5px;padding-bottom:5px}
 .disks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:18px 0 12px}
 .disks canvas {max-width:362px;margin:auto}
 .disks figure {border-right:1px solid var(--line)}
+.disks .map-choice,.disks #radius,.disks #factor {display:flex;align-items:center;justify-content:center;min-height:38px;margin-top:3px}
+.map-choice {font:500 14px var(--sans);color:var(--muted)}
+.map-choice select {min-height:31px;padding:4px 6px;max-width:100%;min-width:0}
+#polarValue {padding-inline:4px;text-wrap:balance}
+@media (min-width:741px) and (max-width:960px) {
+  .map-choice,.map-choice select {font-size:12px}
+}
 .disks figure:last-child {border:none}
 .disks p.reading {color:var(--ink);font-size:18px}
 .phases {justify-content:space-around;border-block:1px solid var(--line);padding:7px 0;flex-wrap:wrap;gap:6px 12px}
@@ -93,7 +100,7 @@ section+section {padding:23px 0 9px;margin-top:19px;border-top:1px solid var(--i
 sub,sup {line-height:0;font-size:.72em}
 code {font-size:.85em}
 .sources {padding:15px 0 0;border-top:1px solid var(--line)}
-footer {border-top:1px solid var(--ink);padding:21px 0 32px}
+footer {flex-wrap:wrap;border-top:1px solid var(--ink);padding:21px 0 32px}
 @media(max-width:1130px){
   .plots figcaption {flex-direction:column;align-items:start}
   .adjust {flex-wrap:wrap;justify-content:space-between}
