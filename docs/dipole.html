@@ -8,12 +8,13 @@
 <meta name="description" content="Measure the dipole temperature, surface displacements and brightening of RR Lyrae models 2720 and 2742 at any pulsation and Blazhko phase.">
 <title>Dipole plots · Blazhko modulation</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
+<script defer src="playback.js" data-view="dipole"></script>
 <script defer src="series.js"></script>
 <script defer src="ogle.js"></script>
-<script defer src="stars.js?v=3"></script>
-<script defer src="dipole.js?v=3"></script>
-<link rel="stylesheet" href="dipole.css?v=2">
+<script defer src="stars.js?v=4"></script>
+<script defer src="dipole.js?v=4"></script>
+<link rel="stylesheet" href="dipole.css?v=3">
 </head>
 <body>
 <header>
@@ -44,6 +45,10 @@
       <button id="OGLE02456" aria-pressed="false">OGLE-02456</button><button id="OGLE01078" aria-pressed="false">OGLE-01078</button></div></div>
   </div>
   <div class="controls">
+    <div class="beatSpeed">
+      <label>Blazhko speed <select id="speed"></select></label>
+      <button id="reset">Reset</button>
+    </div>
     <div class="control">
       <label for="b">Blazhko phase <output id="bv" for="b"></output></label>
       <input type="range" min="0" max="1" step=".0001" id="b">
@@ -59,7 +64,7 @@
   </div>
   <figure><figcaption><h3>Polar temperature change (%)</h3><output id="t"></output></figcaption>
     <canvas role="img" aria-label="Dipole temperature perturbation in percent"></canvas></figure>
-  <figure id="displacement"><figcaption><h3>Polar radial displacement (% of ⟨R⟩)</h3><output id="r"></output></figcaption>
+  <figure id="displacement"><figcaption><h3>Polar radial displacement (% of ⟨R⟩)</h3><output id="r"><span id="radialPercent"></span> · <span id="radialSolar"></span></output></figcaption>
     <canvas role="img" aria-label="Radial displacement in percent of mean radius"></canvas></figure>
   <figure><figcaption><h3>Horizontal displacement at equator (km)</h3><output id="h"></output></figcaption>
     <canvas role="img" aria-label="Horizontal displacement in kilometres"></canvas></figure>

@@ -74,7 +74,8 @@ function loadModel(model) {
   });
 }
 async function choose() {
-  const resume = mode ? playing : !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saved = mode ? null : viewSession.saved;
+  const resume = mode ? playing : viewSession.autoplay;
   stop();
   const order = Number($('mode').value);
   const model = order === 221 ? 2720 : 2742;
@@ -92,7 +93,18 @@ async function choose() {
     decodeProfiles();
     $('panels').hidden = $('stats').hidden = false;
     $('status').hidden = true;
-    reset(false);
+    if (saved && saved.order === order && saved.li >= 0 && saved.li < saved.ri && saved.ri < grid.m.length) {
+      auto = saved.auto;
+      gain = saved.gain;
+      setView(saved.map, false);
+      region(saved.region, saved.li, saved.ri);
+      probe = clamp(saved.probe, first, last);
+      drawLocal();
+      $('guide').open = saved.guide || location.hash === '#guide';
+    } else {
+      reset(false);
+    }
+    showTiming();
     if (resume) play();
     if (['#overview', '#scene', '#profile'].includes(location.hash))
       $(location.hash.slice(1)).scrollIntoView();
@@ -189,8 +201,12 @@ function reset(full = true) {
     $('el').value = -19;
     $('view').value = 'signed';
     $('ghost').checked = true;
+    $('edges').value = 'auto';
     $('stretch').checked = true;
     $('motion').value = 'sum';
+    $('timescale').value = 'linked';
+    $('speed').value = '1';
+    showTiming();
     setView('both', false);
   }
   auto = true;
@@ -209,7 +225,8 @@ function setView(v, draw = true) {
     update();
 }
 
-function region(name) {
+function region(name, left, right) {
+  if (name === 'custom') return select(left, right, true);
   const M = grid.m.at(-1), mid = (grid.m[mode.il] + grid.m[mode.ir]) / 2;
   const range = {
     all: [0, M], core: [0, grid.cc], rad: [grid.cc, .53],
@@ -219,7 +236,7 @@ function region(name) {
   $('region').value = name;
   lo = nearest(range[0], grid.m);
   hi = nearest(range[1], grid.m);
-  select(name === 'shell' ? mode.il : lo, name === 'shell' ? mode.ir : hi);
+  select(left ?? (name === 'shell' ? mode.il : lo), right ?? (name === 'shell' ? mode.ir : hi));
 }
 
 function select(l, r, manual = false) {
@@ -245,6 +262,8 @@ function select(l, r, manual = false) {
   minWidth = Math.max(1e-12, Math.min(w / 50, span, (grid.m[j] - grid.m[j - 1]) * .8));
   $('pos').value = (place - grid.m[lo]) / w;
   $('width').value = clamp(Math.log(span / minWidth) / Math.log(w / minWidth), 0, 1);
+  $('rows').rows[0].cells[1].textContent = grid.m[li].toFixed(prec(span));
+  $('rows').rows[1].cells[1].textContent = grid.m[ri].toFixed(prec(span));
   $('posval').textContent = place.toFixed(prec(span)) + ' M☉';
   $('widthval').textContent = (+span.toPrecision(3)) + ' M☉';
   $('pos').setAttribute('aria-valuetext', $('posval').textContent);
@@ -327,9 +346,27 @@ function signed() {
   return z;
 }
 
-function faces(z) {
-  $('rows').innerHTML = [li, ri].map((i, j) => '<tr><td>' + (j ? 'Outer' : 'Inner') + '</td><td>' + grid.m[i].toFixed(prec(span)) + '</td>' + ['p', 'r', 'h'].map(k => '<td>' + lengthText(z[k][i], true) + '</td>').join('') + '</tr>').join('');
+// Pick units and decimal places from each face's full excursion. They stay
+// fixed through zero crossings and through both phases of the animation.
+function displacement(value, peak, showSign = true) {
+  const [scale, unit] = peak >= 1000 ? [1000, 'km'] :
+    peak >= 1 || peak === 0 ? [1, 'm'] : peak >= .01 ? [.01, 'cm'] : [.001, 'mm'];
+  const digits = clamp(3 - Math.floor(Math.log10(peak / scale || 1)), 0, 5);
+  const magnitude = Math.abs(value / scale).toFixed(digits);
+  const sign = !showSign || Number(magnitude) === 0 ? '' : value < 0 ? '−' : '+';
+  return sign + magnitude + ' ' + unit;
 }
+
+function faces(z) {
+  const rows = $('rows').rows;
+  for (const [j, i] of [li, ri].entries()) {
+    const cells = rows[j].cells;
+    cells[2].textContent = displacement(z.p[i], grid.peak[i]);
+    cells[3].textContent = displacement(z.r[i], mode.r[i]);
+    cells[4].textContent = displacement(z.h[i], mode.h[i]);
+  }
+}
+
 // Display the two spherical faces, the two meridians and the two latitude cuts.
 // Every vertex carries a material face and the projected unit vectors er and
 // e_lambda. Fit the camera to the mean wedge once, independent of phase.
@@ -446,6 +483,14 @@ function raster(z, g) {
       line[i] = 2;
 }
 
+// Solid face boundaries use the depth-tested mesh. The optional dashed
+// outline is drawn separately behind the shell at its reference position.
+const edgeStyles = {
+  original: [26, 47, 69, .4],
+  white: [255, 255, 255, 1],
+  black: [0, 0, 0, 1]
+};
+
 function paint(key, g, sc) {
   if ($('p' + key).hidden)
     return;
@@ -455,6 +500,8 @@ function paint(key, g, sc) {
     cv.height = H;
   }
   const values = key === 'r' ? g.mapR : g.mapH, data = image.data;
+  const contrast = document.documentElement.hasAttribute('data-dark') ? 'white' : 'black';
+  const [red, green, blue, opacity] = edgeStyles[$('edges').value] ?? edgeStyles[contrast];
   for (let i = 0; i < face.length; i++) {
     const j = i * 4;
     if (face[i] < 0) {
@@ -462,10 +509,10 @@ function paint(key, g, sc) {
       continue;
     }
     const col = colors[clamp(Math.round(127.5 + 127.5 * values[i]), 0, 255)];
-    const gridLine = line[i] === 1 ? .17 : 0, edge = line[i] === 2 ? .4 : 0, c = 1 - gridLine - edge;
-    data[j] = c * col[0] + gridLine * 255 + edge * 26;
-    data[j + 1] = c * col[1] + gridLine * 255 + edge * 47;
-    data[j + 2] = c * col[2] + gridLine * 255 + edge * 69;
+    const gridLine = line[i] === 1 ? .17 : 0, edge = line[i] === 2 ? opacity : 0, c = 1 - gridLine - edge;
+    data[j] = c * col[0] + gridLine * 255 + edge * red;
+    data[j + 1] = c * col[1] + gridLine * 255 + edge * green;
+    data[j + 2] = c * col[2] + gridLine * 255 + edge * blue;
     data[j + 3] = 255;
   }
   ctx.putImageData(image, 0, 0);
@@ -619,7 +666,10 @@ function drawLocal() {
     curve(data[k], Y, k, top, bottom, true);
   }
   ticks();
-  $('reading').innerHTML = '<b>' + grid.m[probe].toFixed(prec(grid.m[last] - grid.m[first]) + 1) + ' M☉</b> &nbsp; · &nbsp; ' + (peak ? 'Peak magnitudes' : 'At this phase') + '<br>Radial <b class="r">' + lengthText(data.r[probe], !peak) + '</b> &nbsp; · &nbsp; Horizontal <b class="h">' + lengthText(data.h[probe], !peak) + '</b>';
+  $('sampleMass').textContent = grid.m[probe].toFixed(prec(grid.m[last] - grid.m[first]) + 1) + ' M☉';
+  $('sampleType').textContent = peak ? 'Peak magnitudes' : 'At this phase';
+  $('sampleR').textContent = displacement(data.r[probe], mode.r[probe], !peak);
+  $('sampleH').textContent = displacement(data.h[probe], mode.h[probe], !peak);
 }
 
 function update() {
@@ -723,7 +773,11 @@ for (let k of ['both', 'onlyr', 'onlyh'])
 $('view').onchange = drawLocal;
 $('mode').onchange = choose;
 $('region').onchange = () => region($('region').value);
-$('restore').onclick = () => reset();
+$('restore').onclick = () => {
+  const resume = playing;
+  reset();
+  if (resume) play();
+};
 $('pos').oninput = () => {
   const range = grid.m[hi] - grid.m[lo];
   centered(grid.m[lo] + range * +$('pos').value, Math.min(span, range * .94));
@@ -761,22 +815,46 @@ $('stretch').onchange = () => {
   scaleMotion();
   drawShell(frame);
 };
+$('edges').onchange = () => drawShell(frame);
 for (let k of ['ghost', 'az', 'el'])
   $(k).oninput = () => drawShell(frame);
-for (let k of ['pulse', 'beat'])
-  $(k).oninput = () => {
-    stop();
+// The signed Floquet phase drift is in beat cycles per radial pulse.
+const secondsPerCycle = 9;
+function showTiming() {
+  const seconds = secondsPerCycle / +$('speed').value;
+  const label = Number(seconds.toFixed(2)) + ' s';
+  const scale = $('timescale').value;
+  $('timing').textContent = scale === 'beat' ? 'Pulse fixed · 1 Blazhko cycle in ' + label :
+    scale === 'pulse' ? 'Blazhko phase fixed · 1 pulse in ' + label :
+    '1 pulse in ' + label + ' · ' + Number((1 / Math.abs(mode.dp)).toFixed(1)) + ' pulses per beat';
+  past = performance.now();
+}
+$('speed').onchange = $('timescale').onchange = showTiming;
+for (const key of ['pulse', 'beat']) {
+  $(key).oninput = () => {
+    const scale = $('timescale').value;
+    if (scale === 'linked' || scale === key) stop();
     update();
   };
+}
+
+function advance(elapsed) {
+  const step = elapsed * +$('speed').value / (1000 * secondsPerCycle);
+  const scale = $('timescale').value;
+  if (scale !== 'beat')
+    $('pulse').value = (+$('pulse').value + step) % 1;
+  if (scale !== 'pulse') {
+    const drift = scale === 'beat' ? Math.sign(mode.dp) : mode.dp;
+    $('beat').value = (+$('beat').value + step * drift + 1) % 1;
+  }
+}
 
 function tick(now) {
   if (!playing)
     return;
   if (now - past >= 28 && !brush) {
-    const step = Math.min(130, now - past) / 9000;
+    advance(Math.max(0, now - past));
     past = now;
-    $('pulse').value = (+$('pulse').value + step) % 1;
-    $('beat').value = (+$('beat').value + step * mode.dp + 1) % 1;
     update();
   }
   else if (brush)
@@ -809,6 +887,14 @@ $('theme').onchange = setTheme;
 systemDark.addEventListener('change', setTheme);
 window.addEventListener('hashchange', openGuide);
 document.querySelector('a[href="#guide"]').addEventListener('click', () => { $('guide').open = true; });
+document.addEventListener('visibilitychange', () => { past = performance.now(); });
+viewSession.remember(['mode', 'az', 'el', 'edges', 'ghost', 'stretch', 'motion', 'view', 'pulse', 'beat', 'timescale', 'speed'], () => {
+  if ($('panels').hidden) return null;
+  return {
+    order: +$('mode').value, region: $('region').value, li, ri, probe, gain, auto, playing,
+    map: document.querySelector('.mapSwitch .active').id, guide: $('guide').open
+  };
+});
 openGuide();
 setTheme();
 choose();

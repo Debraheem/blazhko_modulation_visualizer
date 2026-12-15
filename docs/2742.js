@@ -33,6 +33,11 @@ const two = 'The dashed and dash-dotted curves separate the two contributions. B
 function show() {
   syncLinks();
   const key = menu.value;
+  if (location.protocol.startsWith('http')) {
+    const url = new URL(location.href);
+    url.searchParams.set('mode', key);
+    history.replaceState(null, '', url);
+  }
   const cells = get(key).cells;
   const interactive = key.startsWith('OGLE');
   const base = (interactive ? 'figures/' : '2742/') + key;
@@ -43,6 +48,7 @@ function show() {
     player.pause();
     player.poster = base + '.png';
     player.src = base + '.mp4';
+    player.playbackRate = +get('speed').value;
     if (play) player.play().catch(() => {});
   }
   get('movie').href = base + '.mp4';
@@ -53,14 +59,10 @@ function show() {
   document.querySelectorAll('tbody tr').forEach(row => row.classList.toggle('chosen', row.id === key));
 }
 if (Array.from(menu.options).some(o => o.value === params.get('mode'))) menu.value = params.get('mode');
-menu.addEventListener('change', () => {
-  show();
-  if (location.protocol.startsWith('http')) {
-    const url = new URL(location.href);
-    url.searchParams.set('mode', menu.value);
-    history.replaceState(null, '', url);
-  }
-});
+viewSession.remember(['mode', 'speed', 'spectrumComponent', 'spectrumHarmonic'], () => ({
+  time: player.currentTime, playing: !player.paused && !player.ended
+}));
+menu.addEventListener('change', show);
 show();
 const playButton = get('play');
 const scrub = get('scrub');
@@ -92,4 +94,15 @@ get('expand').onclick = async () => {
 if (!player.requestFullscreen && !player.webkitEnterFullscreen) get('expand').hidden = true;
 document.addEventListener('fullscreenchange', () => { player.controls = document.fullscreenElement === player; });
 update();
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) player.play().catch(update);
+function speed() {
+  player.defaultPlaybackRate = player.playbackRate = +get('speed').value;
+}
+get('speed').onchange = speed;
+get('reset').onclick = () => {
+  get('speed').value = '1';
+  speed();
+  player.currentTime = 0;
+};
+speed();
+if (viewSession.saved?.time) player.currentTime = viewSession.saved.time;
+if (viewSession.autoplay) player.play().catch(update);

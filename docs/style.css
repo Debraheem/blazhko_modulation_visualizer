@@ -67,7 +67,24 @@ label {gap:7px;white-space:nowrap}
 .clock {flex:1;gap:6px}
 #dayread {min-width:54px;color:var(--blue)}
 #go {width:72px}
-#reset {font-size:22px;padding:0 8px}
+.playback {flex-wrap:wrap}
+.playback [hidden] {display:none}
+.playback .clock {min-width:220px}
+.playback .hold {flex:1;min-width:174px}
+#fixedRead {color:var(--blue);min-width:42px}
+@media(max-width:1020px) {
+  .playback .clock {order:2;flex-basis:55%}
+  .playback .hold {order:3}
+}
+@media(max-width:740px) {
+  .playback .clock,.playback .hold {flex-basis:100%}
+  .playback select,.playback button {font-size:13px;padding-inline:7px}
+  .playback .timescale {order:1;flex-basis:100%}
+  .playback .timescale select {flex:1}
+  .playback .pair {order:3;margin:auto}
+  .playback .pair button {min-width:110px}
+  .playback .speed {margin-left:auto}
+}
 .grid,.theory {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,50px)}
 figure {min-width:0}
 canvas {display:block;width:100%;height:auto}
@@ -95,7 +112,22 @@ figcaption {flex-wrap:wrap;gap:5px;padding-bottom:5px}
 .disks .map-choice,.disks #radius,.disks #factor {display:flex;align-items:center;justify-content:center;min-height:38px;margin-top:3px}
 .map-choice {font:500 14px var(--sans);color:var(--muted)}
 .map-choice select {min-height:31px;padding:4px 6px;max-width:100%;min-width:0}
-#polarValue {padding-inline:4px;text-wrap:balance}
+/* Keep labels, units and decimal points anchored during playback. */
+#polarValue {display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:0 5px;padding-inline:4px}
+#polarValue > span {white-space:nowrap}
+#radiusValue,#bright,#shift,#poleMain,#poleOther,#obsTimes,#modTimes {
+  display:inline-block;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap
+}
+#bright {width:6.8ch}
+#shift {width:7.2ch}
+#radius {gap:.28em}
+#radiusValue {width:4.75ch}
+#poleMain {width:11ch}
+#poleOther:not(:empty) {width:12.5ch;margin-left:.25em}
+.disks:has(#field option[value="percent"]:checked) #poleMain {width:8ch}
+.disks:has(#field option[value="solar"]:checked) #poleOther {width:10ch}
+#obsTimes,#modTimes {width:15ch}
+#days,#dayread,.phases b,output,table,#reading {font-variant-numeric:tabular-nums}
 @media (min-width:741px) and (max-width:960px) {
   .map-choice,.map-choice select {font-size:12px}
 }
@@ -146,7 +178,6 @@ footer {flex-wrap:wrap;border-top:1px solid var(--ink);padding:21px 0 32px}
   .identity {gap:7px}.identity img {width:30px;height:30px}
   .intro {padding:14px 0}.choose {justify-content:space-between;width:100%}
   .playback {flex-wrap:wrap;justify-content:space-between}
-  .clock {flex-basis:calc(100% - 130px)}
   .grid,.theory {grid-template-columns:1fr}
   .plots figcaption {flex-direction:row;align-items:center}
   .disks {grid-template-columns:1fr 1fr;row-gap:12px}

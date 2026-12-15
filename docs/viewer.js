@@ -10,7 +10,7 @@ const $=id=>document.getElementById(id);
 const {PI,sin,cos,sqrt,abs,round,min,max,floor}=Math, tau=2*PI;
 const secondsPerPulse=2.4;
 const systemDark=matchMedia('(prefers-color-scheme: dark)');
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const blazhkoOnly=()=>$('timescale').value==='beat';
 const samples=Array.from({length:901},(_,i)=>i/900-.2);
 const plotCache=new Map();
 
@@ -54,7 +54,8 @@ function phot(phase,table=D.light){
   return table[j].map((v,a)=>mix(v,table[k][a],x-j));
 }
 function state(t,inc){
-  let phase=frac(t/D.period), beat=t/D.beat, A=cos(tau*beat), B=sin(tau*beat);
+  const phase=blazhkoOnly()?+$('fixedPulse').value:frac(t/D.period);
+  const beat=t/D.beat, A=cos(tau*beat), B=sin(tau*beat);
   let f=sample(phase), p=phot(phase), C=inc===90?0:cos(inc*PI/180), S=sin(inc*PI/180);
   return {phase,beat,A,B,C,S,R:f[1],T:f[2],temp:f[3]*A-f[4]*B,u:f[5]*A-f[6]*B,h:f[7]*A-f[8]*B,
           mean:p[0],dm:(p[1]*A-p[2]*B)*C};
@@ -220,11 +221,13 @@ function disks(v) {
     key(260,433,managua,radiusLabels);
     const length=signed(v.u,4)+' R☉';
     const percent=signed(100*v.u/D.meanRadius,3)+'%';
-    $('polarValue').textContent='Positive pole  '+(solar?length+'  ('+percent+')':percent+'  ('+length+')');
+    $('poleMain').textContent=solar?length:percent;
+    $('poleOther').textContent=' ('+(solar?percent:length)+')';
   }else{
     label(260,410,'Dipole temperature change (%)',24);
     key(260,433,managua,[-1,-.5,0,.5,1].map(f=>f?signed(f*100*temperatureSpan,Number.isInteger(f*100*temperatureSpan)?0:1):'0'));
-    $('polarValue').textContent='Positive pole  '+signed(100*v.temp,2)+'%';
+    $('poleMain').textContent=signed(100*v.temp,2)+'%';
+    $('poleOther').textContent='';
   }
   prepare('star',520,492);
   sphere(260,201,v.R*26,v,1,gain,grid);
@@ -232,9 +235,9 @@ function disks(v) {
   key(260,433,kelvin,[0,1,2,3].map(j=>String(tMin+j*tRange/3)));
   prepare('section',520,492);
   section(260,201,v);
-  $('radius').textContent='Radius  '+v.R.toFixed(3)+' R☉';
-  $('bright').textContent='Brightening  '+signed(-1000*v.dm,1)+' mmag';
-  $('shift').textContent='Polar shift  '+signed(695700*v.u,0)+' km';
+  $('radiusValue').textContent=v.R.toFixed(3);
+  $('bright').textContent=signed(-1000*v.dm,1);
+  $('shift').textContent=signed(695700*v.u,0);
 }
 
 // Reconstruct the curves used for Figure 3. Each has its own clock. The model
@@ -377,7 +380,7 @@ function drawCycle(id,data,b,col) {
   c.drawImage(g.back,0,0);
   c.setTransform(g.ratio,0,0,g.ratio,0,0);
   const t=data.B*b;
-  marker(g,t,$('envelope').checked?[]:[[data.at(t),col]]);
+  marker(g,t,blazhkoOnly()||$('envelope').checked?[]:[[data.at(t),col]]);
 }
 function paint() {
   const inc=+$('inc').value;
@@ -393,8 +396,9 @@ function paint() {
   pulsePanels(v);
   drawCycle('observed',observedCycle,v.beat,blue);
   drawCycle('modeled',modelCycle,v.beat,rust);
-  $('dayread').textContent=day.toFixed(3);
-  $('days').value=day;
+  $('dayread').textContent=(blazhkoOnly()?v.beat:day).toFixed(3);
+  $('fixedRead').textContent=v.phase.toFixed(3);
+  $('days').value=blazhkoOnly()?v.beat:day;
   $('phase').textContent=v.phase.toFixed(3);
   $('beat').textContent=v.beat.toFixed(3);
   $('angle').textContent=inc.toFixed(1)+'°';
@@ -414,7 +418,7 @@ function choose(key) {
   $('pulseTitle').textContent=passband+' light curve';
   for(const el of document.querySelectorAll('.ref')) el.textContent=name;
   for(const el of document.querySelectorAll('.modelName')) el.textContent='Model '+model;
-  $('days').max=D.beat;
+  $('days').max=blazhkoOnly()?1:D.beat;
   $('scale').textContent=(100*D.amplitude).toFixed(2)+'%';
   $('drift').textContent=(360*D.period/D.beat).toFixed(3);
   $('beatPeriod').textContent=D.beat.toFixed(3);
@@ -468,7 +472,8 @@ function setTheme(){
 function animate(now){
   if(!active)return;
   if(now-last<1000/40 && last){scheduled=requestAnimationFrame(animate);return}
-  if(last)day+=min(100,now-last)/1000*D.period/secondsPerPulse*+$('speed').value;
+  const rate=blazhkoOnly()?D.beat/9:D.period/secondsPerPulse;
+  if(last)day+=max(0,now-last)/1000*rate*+$('speed').value;
   if(day>=D.beat)day%=D.beat;
   last=now;
   paint();
@@ -482,9 +487,42 @@ function play(on){
   if(active)scheduled=requestAnimationFrame(animate);
 }
 function seek(t){play(false);day=clamp(0,D.beat,t);paint()}
-$('days').oninput=()=>seek(+$('days').value);
+$('days').oninput=()=>seek(+$('days').value*(blazhkoOnly()?D.beat:1));
 $('go').onclick=()=>play(!active);
-$('reset').onclick=()=>{day=0;paint();play(true)};
+function showClock(){
+  const fixed=blazhkoOnly();
+  document.querySelector('.playback .pair').hidden=fixed;
+  document.querySelector('.playback .hold').hidden=!fixed;
+  $('days').max=fixed?1:D.beat;
+  $('clockLabel').textContent=fixed?'Blazhko phase':'Model day';
+  $('days').setAttribute('aria-label',$('clockLabel').textContent);
+  last=0;
+}
+$('timescale').onchange=()=>{
+  if(blazhkoOnly()){
+    $('fixedPulse').value=frac(day/D.period);
+  }else{
+    // Return to the nearest physical pulse with the selected phase.
+    const phase=+$('fixedPulse').value;
+    const n=clamp(0,floor(D.beat/D.period-phase),round(day/D.period-phase));
+    day=(n+phase)*D.period;
+  }
+  showClock();
+  paint();
+};
+$('fixedPulse').oninput=paint;
+$('reset').onclick=()=>{
+  day=0;
+  $('timescale').value='linked';
+  $('speed').value='1';
+  $('inc').value=60;
+  $('field').value='percent';
+  $('gain').value='1';
+  $('mesh').checked=true;
+  $('envelope').checked=false;
+  showClock();
+  choose(selectedStar);
+};
 $('prev').onclick=()=>seek(day-D.period<0?day+floor((D.beat-day)/D.period)*D.period:day-D.period);
 $('next').onclick=()=>seek(day+D.period>D.beat?day-floor(day/D.period)*D.period:day+D.period);
 for(const [id,i] of [['pole',0],['edge',90],['far',180]])$(id).onclick=()=>{$('inc').value=i;syncLinks();paint()};
@@ -524,6 +562,10 @@ new IntersectionObserver(entries=>{
   if(entries[0].isIntersecting)paint();
 }).observe(document.querySelector('.disks'));
 initSettings();
+viewSession.remember(['inc','field','gain','mesh','envelope','timescale','fixedPulse','speed',
+  'spectrumStar','spectrumHarmonic'],()=>({star:selectedStar, day, playing:active}));
+showClock();
 setTheme();
 choose(initialStar);
-play(!reducedMotion.matches);
+if(viewSession.saved)seek(viewSession.saved.day);
+play(viewSession.autoplay);

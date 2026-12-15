@@ -8,15 +8,16 @@
 <meta name="description" content="Compare the changing surface of two RR Lyrae models with V783 Cyg, Z CVn, OGLE-02456 and OGLE-01078. Rotate the dipole axis and follow one beat.">
 <title>Blazhko modulation in an RR Lyrae star</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <link rel="stylesheet" href="spectra.css?v=2">
+<script defer src="playback.js" data-view="surface"></script>
 <script defer src="series.js"></script>
 <script defer src="ogle.js"></script>
-<script defer src="stars.js?v=3"></script>
+<script defer src="stars.js?v=4"></script>
 <script defer src="managua.js"></script>
-<script defer src="viewer.js?v=7"></script>
+<script defer src="viewer.js?v=8"></script>
 <script defer src="spectra-data.js"></script>
-<script defer src="spectra.js"></script>
+<script defer src="spectra.js?v=1"></script>
 </head>
 <body>
 <header>
@@ -49,11 +50,18 @@
   </div>
   <div class="playback">
     <button id="go" class="primary">Play</button>
-    <button id="reset" title="Return to the start" aria-label="Return to the start">↺</button>
-    <label class="clock">Model day <output id="dayread" for="days" aria-live="off">0.000</output>
+    <button id="reset" title="Reset this surface view">Reset</button>
+    <label class="timescale">Timescale <select id="timescale">
+      <option value="linked">Pulsation</option>
+      <option value="beat">Blazhko only</option>
+    </select></label>
+    <label class="clock"><span id="clockLabel">Model day</span> <output id="dayread" for="days" aria-live="off">0.000</output>
     <input type="range" min="0" value="0" step="any" id="days" aria-label="Model day"></label>
+    <label class="hold" hidden>Pulse <output id="fixedRead" for="fixedPulse"></output>
+      <input id="fixedPulse" type="range" min="0" max="1" value="0" step="any" aria-label="Held pulsation phase">
+    </label>
     <div class="pair"><button id="prev" aria-label="Previous pulse at this phase">−1 pulse</button><button id="next" aria-label="Next pulse at this phase">+1 pulse</button></div>
-    <label class="speed">Speed <select id="speed"><option value=".2">0.2×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+    <label class="speed">Speed <select id="speed"></select></label>
   </div>
   <div class="grid plots">
     <figure>
@@ -88,15 +96,15 @@
         </select>
       </label>
       <canvas id="dipole" width="520" height="492" role="img" aria-label="Dipole radial displacement in percent of the mean stellar radius. Gold is inward and cyan is outward."></canvas>
-      <p class="reading" id="polarValue"></p>
+      <p class="reading" id="polarValue">Positive pole <span><span id="poleMain"></span><span id="poleOther"></span></span></p>
     </figure>
-    <figure><h3>Radial pulsation + dipole</h3><p id="radius"></p><canvas id="star" width="520" height="492" role="img" aria-label="Photospheric temperature on the pulsating surface in kelvin."></canvas><p class="reading" id="bright"></p></figure>
-    <figure class="cut"><h3>Meridional section</h3><p id="factor"></p><canvas id="section" width="520" height="492" role="img" aria-label="Displaced meridian and radial-only circle, with the center of the star marked."></canvas><p class="reading" id="shift"></p></figure>
+    <figure><h3>Radial pulsation + dipole</h3><p id="radius">Radius <span id="radiusValue"></span> R☉</p><canvas id="star" width="520" height="492" role="img" aria-label="Photospheric temperature on the pulsating surface in kelvin."></canvas><p class="reading">Brightening <span id="bright"></span> mmag</p></figure>
+    <figure class="cut"><h3>Meridional section</h3><p id="factor"></p><canvas id="section" width="520" height="492" role="img" aria-label="Displaced meridian and radial-only circle, with the center of the star marked."></canvas><p class="reading">Polar shift <span id="shift"></span> km</p></figure>
   </div>
   <div class="phases">
     <span>Pulsation phase <b id="phase"></b></span><span>Modulation phase <b id="beat"></b></span><span>Peak polar Δ<i>T</i> / <i>T</i> <b id="scale"></b></span>
   </div>
-  <p class="caption"><span id="mapNote"></span> The grid follows the surface material. The section stays edge-on at every inclination. Magnification affects only the drawn displacement. The signed signal is relative to the pole-on view. <span id="calibrationNote"></span></p>
+  <p class="caption"><span id="mapNote"></span> Blazhko only holds the selected pulsation phase while the modulation advances. The grid follows the surface material. The section stays edge-on at every inclination. Magnification affects only the drawn displacement. The signed signal is relative to the pole-on view. <span id="calibrationNote"></span></p>
   <figure class="difference">
     <figcaption><h3>Brightening relative to the mean pulse</h3><span class="legend"><span class="obs ref">V783 Cyg</span><span class="mod modelName">Model 2720</span></span></figcaption>
     <canvas id="difference" role="img" aria-label="Brightening in millimagnitudes at each pulsation phase. The shaded interval spans phases 0.30 to 0.50."></canvas>

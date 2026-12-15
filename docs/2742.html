@@ -8,12 +8,13 @@
 <meta name="description" content="Compare six growing dipole modes in RR Lyrae model 2742 to OGLE stars. Follow two simultaneous Blazhko modulations and their contributions to the light curve.">
 <title>Model 2742 · Blazhko modulation</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=7">
-<link rel="stylesheet" href="2742.css?v=3">
-<script src="2742.js?v=5" defer></script>
+<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="2742.css?v=4">
+<script defer src="playback.js" data-view="model"></script>
+<script src="2742.js?v=6" defer></script>
 <link rel="stylesheet" href="spectra.css?v=2">
 <script defer src="spectra-data.js"></script>
-<script defer src="spectra.js"></script>
+<script defer src="spectra.js?v=1"></script>
 </head>
 <body>
 <header>
@@ -55,6 +56,8 @@
       <button type="button" class="primary" id="play">Play</button>
       <input id="scrub" aria-label="Elapsed days" type="range" min="0" max="1" value="0" step=".0001">
       <output for="scrub" id="elapsed">0.0 d</output>
+      <label>Speed <select id="speed"></select></label>
+      <button id="reset" type="button">Reset</button>
       <button type="button" id="expand">Full screen</button>
     </div>
     <figcaption><span id="detail" aria-live="polite">OGLE-BLG-RRLYR-02456 · (0, 197)</span>

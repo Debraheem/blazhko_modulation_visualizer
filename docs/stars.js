@@ -3,7 +3,8 @@
 // Order pairs identify model components, never an identification from photometry.
 const starKeys = Object.keys(series);
 const starOptions = new URLSearchParams(location.search);
-const initialStar = starKeys.includes(starOptions.get('star')) ? starOptions.get('star') : 'V783';
+const requestedStar = viewSession.saved?.star ?? starOptions.get('star');
+const initialStar = starKeys.includes(requestedStar) ? requestedStar : 'V783';
 let selectedStar = initialStar;
 function referenceInfo(key) {
   const d = series[key];

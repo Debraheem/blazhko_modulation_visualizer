@@ -168,7 +168,8 @@ function draw() {
     c.stroke();
   });
   $('t').textContent = sg(vals[0], 3) + '%';
-  $('r').textContent = sg(vals[1], 4) + '%  ·  ' + sg(vals[1] * D.radius / 100, 5) + ' R☉';
+  $('radialPercent').textContent = sg(vals[1], 4) + '%';
+  $('radialSolar').textContent = sg(vals[1] * D.radius / 100, 5) + ' R☉';
   $('h').textContent = sg(vals[2], 1) + ' km';
   $('l').textContent = sg(vals[3], 2) + ' mmag';
 }
@@ -188,7 +189,7 @@ let time;
 
 function tick(now) {
   if (!playing) return;
-  b = (b + Math.max(0, now - time) / 15000) % 1;
+  b = (b + Math.max(0, now - time) * +$('speed').value / 15000) % 1;
   time = now;
   draw();
   last = requestAnimationFrame(tick);
@@ -238,7 +239,18 @@ function setTheme() {
 window.addEventListener('resize', draw);
 dark.addEventListener('change', setTheme);
 $('theme').onchange = setTheme;
+$('reset').onclick = () => {
+  $('speed').value = '1';
+  $('view').value = 'wide';
+  $('inc').value = 60;
+  choose(selectedStar);
+};
 initSettings();
+viewSession.remember(['view', 'inc', 'speed'], () => ({star: selectedStar, b, x, playing}));
 setTheme();
 choose(initialStar);
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play();
+if (viewSession.saved) {
+  ({x, b} = viewSession.saved);
+  setup();
+}
+if (viewSession.autoplay) play();

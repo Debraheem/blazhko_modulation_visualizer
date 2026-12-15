@@ -37,7 +37,11 @@
 .layout canvas {touch-action:none;cursor:crosshair}
 #whole {height:144px}
 #local {height:244px}
-#reading {line-height:1.6;background:var(--soft);border-radius:5px;padding:5px 8px;margin-top:7px;font-size:12px}
+#reading {display:grid;grid-template-columns:1fr 1.12fr;column-gap:16px;line-height:1.6;background:var(--soft);border-radius:5px;padding:5px 8px;margin-top:7px;font-size:12px}
+#reading .sample {grid-column:1/-1}
+#reading > div {display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+#reading b {white-space:nowrap}
+#sampleR,#sampleH {width:10.5ch;text-align:right}
 #reading .r,td:nth-child(4) {color:var(--blue)}
 #reading .h,td:nth-child(5) {color:var(--rust)}
 .axis {text-align:center;margin:0}
@@ -51,6 +55,9 @@
 #region {max-width:56%}
 .sliders {margin-top:9px;gap:14px}
 .sliders label,.toolbar label,.angles label:not(.check),.gain {flex:1;min-width:0}
+.playSettings {display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px 0;background:var(--soft)}
+.playSettings label {display:flex;align-items:center;gap:6px}
+#timing {margin-left:auto;text-align:right;color:var(--muted);font-size:12px}
 .toolbar {background:var(--soft);border-bottom:1px solid var(--line);padding:13px 16px;gap:18px}
 #play {min-width:86px;min-height:38px;font-size:14px}
 #play,.layout button.active {background:var(--deep);color:var(--button);border-color:var(--deep)}
@@ -66,12 +73,21 @@
 .colorScale {color:var(--muted);font-size:11px;gap:4px}
 .colorScale b {color:var(--ink)}
 .angles,.motion,.options,#faces {padding:10px 16px;border-top:1px solid var(--line)}
-.angles {gap:22px;background:var(--soft)}
+.angles {gap:16px;background:var(--soft)}
+.angles label.edgeChoice {flex:none}
+#edges {display:block;margin-top:3px;width:118px}
+@media(min-width:941px) and (max-width:1060px) {
+  .angles label.check {white-space:normal;max-width:85px}
+}
 .motion {padding-bottom:6px}
 .options {border:0;gap:6px 14px;padding-top:5px;flex-wrap:wrap}
 .options .note {flex:1;min-width:150px}
-table {border-collapse:collapse;text-align:right;font-size:12px;width:100%}
+table {table-layout:fixed;border-collapse:collapse;text-align:right;font-size:12px;width:100%}
+thead th:first-child {width:11%}
+thead th:nth-child(2) {width:25%}
 td,th {padding:3px 2px}
+td {white-space:nowrap}
+tbody th {font-size:inherit;color:inherit}
 th {font-size:11px;font-weight:600;color:var(--muted)}
 th:first-child,td:first-child {text-align:left}
 td {font-weight:550}
@@ -109,12 +125,19 @@ details p {margin-top:10px}
   .layout h3 {font-size:15px}
   .layout h4 {font-size:13px}
   .key {font-size:11px;gap:2px 8px}
+  .playSettings {padding-inline:10px;gap:6px 10px}
+  .playSettings label {flex-direction:column;align-items:start;gap:3px}
+  .playSettings label:first-child {flex:1}
+  .playSettings select {width:100%}
+  #timing {flex-basis:100%;text-align:left}
   .toolbar {flex-wrap:wrap;gap:8px}
   .toolbar label {flex-basis:32%}
   #play {min-width:62px;font-size:13px;padding:4px}
   .toolbar output,.sliders output {float:none;display:block;margin:1px 0}
   .angles {gap:10px}
-  .angles label {flex-basis:40%}
+  .angles label:not(.check) {flex-basis:40%}
+  .angles label.edgeChoice {flex:0 1 auto}
+  #edges {width:104px}
   .views article {padding:11px 7px}
   .colorScale {font-size:10px}
   .colorScale b {display:block}
@@ -131,7 +154,11 @@ details p {margin-top:10px}
   .mapSwitch {gap:3px}
   .mapSwitch button {font-size:11px;padding:4px 6px}
   #faces {padding-inline:6px}
-  table,th {font-size:10px}
+  table,th {font-size:clamp(9px,2.65vw,11px)}
+  thead th:nth-child(2) {width:28%}
+  thead th:nth-child(3) {width:22%}
+  #reading {grid-template-columns:1fr}
+  #reading .sample {border-bottom:1px solid var(--line);margin-bottom:3px}
   td,th {padding-inline:1px}
   #thick,.axis {font-size:11px}
   .options {justify-content:flex-start}

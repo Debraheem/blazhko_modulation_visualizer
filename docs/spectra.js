@@ -111,7 +111,8 @@
       if (starKeys.includes(star.value)) document.getElementById(star.value).click();
       else render();
     });
-    followViewer();
+    if (viewSession.saved?.controls.spectrumStar) render();
+    else followViewer();
   }
   harmonic.addEventListener('change',render);
   new ResizeObserver(render).observe(document.querySelector('.spectrumPlots'));

@@ -2,7 +2,9 @@
 
 **[Open the interactive model](https://debraheem.github.io/blazhko_modulation_visualizer/)**
 
-The four page tabs keep you in the same browser tab. Playback starts automatically unless your device requests reduced motion. Use Pause to hold a frame.
+Each page remembers its controls, current phase and play or pause state when you switch views in the same browser tab. The browser stores only the settings for this session. A direct link starts with the model in the link. On a first visit playback starts automatically unless your device requests reduced motion. Reset restores the starting view of the selected star or mode.
+
+On Surface and Interior, **Blazhko only** holds the pulse phase fixed and sweeps through one modulation cycle in nine seconds at 1×. Adjust the pulse slider to compare the same part of each pulsation. Speed changes playback from 0.25× to 8×. The Dipole plots already follow the Blazhko phase at a chosen point in the pulse. The Model 2742 movies have their own playback speed control.
 
 Choose one of four reference stars to follow a growing dipole on the full-amplitude radial pulsation of a MESA model. The buttons switch the surface, light curves, dipole plots and mode labels together.
 
@@ -19,7 +21,9 @@ The orders label the leading low-frequency component of the model dipole. Photom
 
 The **Interior** tab shows the selected model’s internal motion. Click on the whole-star mass profile to center a shell, or drag across the plot to set its boundaries. Drag on the detailed profiles to narrow the interval. Choose a region from the menu to return to the core, the hydrogen-burning shell or the envelope.
 
-Play moves the same material faces in both views. The radial pulse is measured from each layer’s time-averaged radius. At latitude λ the dipole adds ξᵣ sin λ along the radius and ξₕ cos λ toward the north. Color gives the signed dipole components. To see the physical proportions, set motion to **1×** and clear **Expand thin layers**. The pulse and beat phases advance together.
+Play moves the same material faces in both views. The solid **Shell edges** can be white, black or the original gray. Auto uses white on a dark background and black on a light background. The dashed reference outline has its own switch. Each displacement readout keeps the same unit and decimal precision throughout playback for a given shell.
+
+The radial pulse is measured from each layer’s time-averaged radius. At latitude λ the dipole adds ξᵣ sin λ along the radius and ξₕ cos λ toward the north. Color gives the signed dipole components. To see the physical proportions, set motion to **1×** and clear **Expand thin layers**. The default follows the pulse and beat at their calculated frequency ratio. **Pulsation only** holds the beat phase fixed. Each single-phase view samples the solution along one direction in phase space.
 
 The interior uses the revised cycles and GYRE basis described below. The peak polar temperature perturbation is fixed at 0.01% for every dipole. This common normalization allows comparisons across the seven growing solutions. The surface animations use amplitudes fitted to photometry.
 
@@ -39,7 +43,7 @@ The viewer opens at 60° so both hemispheres are visible. The left disk shows th
 
 - Under **Dipole alone**, choose temperature change or radius change. Both radius options show the same displacement, with a color scale in solar radii or percent of the cycle-mean radius (6.364 R☉ for 2720 and 6.067 R☉ for 2742). At colatitude ϑ the dipole adds ξᵣ cos ϑ to the radius of the radial pulsation at that instant. Gold marks inward displacement and cyan marks outward displacement. Dark purple marks zero. Changing the motion magnification leaves these values unchanged.
 - Drag the viewing angle from one pole through the equator to the other pole. The disk-integrated dipole signal goes through zero at 90°.
-- Drag the time slider to pause. Step by one pulse to compare the surface at the same pulsation phase. The space bar toggles playback when the page has focus. The arrow keys step through a pulse.
+- On Surface the pulsation timescale follows model time. Switching back from Blazhko only selects the nearest pulse with the chosen phase. Drag the time slider to pause. Step by one pulse to compare the surface at the same pulsation phase. The space bar toggles playback when the page has focus. The arrow keys step through a pulse.
 - Compare the brightening in millimagnitudes, then follow the maxima and minima over one modulation cycle. Drag either long light curve to set the modulation phase. Each series uses its own period.
 - The five comparison GIFs play independently of the interactive model. They show the pole-on calibration. Downloads retain the original colors. The page follows the system theme and offers light and dark modes.
 

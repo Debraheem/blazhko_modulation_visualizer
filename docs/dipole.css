@@ -50,3 +50,8 @@ thead {border-top:1px solid var(--ink);font-size:16px;color:var(--muted)}
   .orders {display:block}
   #downloads td {padding-inline:3px}
 }
+.beatSpeed {display:flex;align-items:center;gap:12px;justify-content:flex-end;font:500 14px var(--sans)}
+figcaption output:not(#angle),#radialPercent,#radialSolar {display:inline-block;text-align:right;white-space:nowrap}
+#t,#h,#l {width:15ch}
+#radialPercent {width:9ch}
+#radialSolar {width:12ch}
