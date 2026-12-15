@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Compare the changing surface of an RR Lyrae model with the light curves of V783 Cyg and Z CVn. Rotate the dipole axis and follow one beat.">
+<title>Blazhko modulation in an RR Lyrae star</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="series.js"></script>
+<script defer src="viewer.js"></script>
+</head>
+<body>
+<header>
+  <div class="identity"><img src="mark.svg" alt="" width="38" height="38"><h1>Blazhko modulation</h1></div>
+  <nav aria-label="Sections"><a href="#cycles">Light curves</a><a href="#figures">Animations</a><a href="#physics">Equations</a></nav>
+  <label class="theme">Theme <select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</header>
+<main>
+<noscript>The surface viewer needs JavaScript. The equations and original GIF downloads are available below.</noscript>
+<section id="viewer" aria-label="Interactive pulsation model">
+  <div class="intro">
+    <div><h2>Dipole oscillation in an RR Lyrae star</h2>
+    <p>MESA model 2720, cycle 489 <span class="sep">·</span> <span id="band">Kepler</span> photometry</p></div>
+    <div class="choose"><span>Compare with</span><div class="switch" role="group" aria-label="Reference star">
+      <button id="V783" aria-pressed="true">V783 Cyg</button><button id="ZCVn" aria-pressed="false">Z CVn</button></div></div>
+  </div>
+  <div class="playback">
+    <button id="go" class="primary">Play</button>
+    <button id="reset" title="Return to the start" aria-label="Return to the start">↺</button>
+    <label class="clock">Model day <output id="dayread" for="days" aria-live="off">0.000</output>
+    <input type="range" min="0" value="0" step="any" id="days" aria-label="Model day"></label>
+    <div class="pair"><button id="prev" aria-label="Previous pulse at this phase">−1 pulse</button><button id="next" aria-label="Next pulse at this phase">+1 pulse</button></div>
+    <label class="speed">Speed <select id="speed"><option value=".2">0.2×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+  </div>
+  <div class="grid plots">
+    <figure>
+      <figcaption><h3 id="pulseTitle">Kepler light curve</h3><span class="legend"><span class="obs ref">V783 Cyg</span><span class="mod">Model 2720</span><span class="dash">Radial only</span></span></figcaption>
+      <canvas id="pulse" role="img" aria-label="One pulse at matched pulsation and modulation phases. Magnitudes decrease upwards."></canvas>
+    </figure>
+    <figure>
+      <figcaption><h3>Surface displacement</h3><span class="legend"><span class="mod">Radial at pole</span><span class="obs">Horizontal at equator</span></span></figcaption>
+      <canvas id="motion" role="img" aria-label="Radial and horizontal components of the dipole displacement in thousands of kilometres."></canvas>
+    </figure>
+  </div>
+  <div class="adjust">
+    <div class="angle">
+      <label for="inc">Viewing angle <output for="inc" id="angle" aria-live="off">0°</output></label>
+      <div class="track">
+        <input id="inc" type="range" min="0" max="180" value="0" step=".1" aria-label="Inclination to the positive dipole axis in degrees">
+        <div class="presets"><button id="pole">Pole-on</button><button id="edge">Edge-on</button><button id="far">Opposite pole</button></div>
+      </div>
+    </div>
+    <span class="projection">Dipole signal <output id="signal" for="inc" aria-live="off">100%</output></span>
+    <label>Dipole motion <select id="gain" aria-label="Magnification of the dipole motion on both disks"><option value="1">1×</option><option value="5">5×</option><option value="10">10×</option></select></label>
+    <label><input type="checkbox" id="mesh" checked> Surface grid</label>
+  </div>
+  <div class="disks">
+    <figure><h3>Dipole alone</h3><p>Fixed mean radius</p><canvas id="dipole" width="520" height="492" role="img" aria-label="Dipole temperature perturbation relative to the radial background."></canvas><p class="reading" id="temperature"></p></figure>
+    <figure><h3>Radial pulsation + dipole</h3><p id="radius"></p><canvas id="star" width="520" height="492" role="img" aria-label="Photospheric temperature on the pulsating surface in kelvin."></canvas><p class="reading" id="bright"></p></figure>
+    <figure class="cut"><h3>Meridional section</h3><p id="factor"></p><canvas id="section" width="520" height="492" role="img" aria-label="Displaced meridian and radial-only circle, with the center of the star marked."></canvas><p class="reading" id="shift"></p></figure>
+  </div>
+  <div class="phases">
+    <span>Pulsation phase <b id="phase"></b></span><span>Modulation phase <b id="beat"></b></span><span>Peak polar Δ<i>T</i> / <i>T</i> <b id="scale"></b></span>
+  </div>
+  <p class="caption">Blue shows hotter regions and red shows cooler regions. The grid follows the surface material. The section passes through both poles. Magnification applies only to the dipole displacement. The signed signal is relative to the pole-on view.</p>
+  <figure class="difference">
+    <figcaption><h3>Brightening relative to the mean pulse</h3><span class="legend"><span class="obs ref">V783 Cyg</span><span class="mod">Model 2720</span></span></figcaption>
+    <canvas id="difference" role="img" aria-label="Brightening in millimagnitudes at each pulsation phase. The shaded interval spans phases 0.30 to 0.50."></canvas>
+  </figure>
+  <p class="caption">Positive values correspond to a brighter pulse. Shading marks phases 0.30–0.50, near maximum radius. The curves above compare the same pulsation and modulation phases. Phase zero is maximum light of the mean pulse.</p>
+
+</section>
+<section id="cycles">
+  <div class="topline"><h2>One modulation cycle</h2><label><input id="envelope" type="checkbox"> Show extrema only</label></div>
+  <p class="caption">Lines join successive maxima and minima of light. The markers follow the same fraction of each modulation cycle. Drag across either curve to set the phase.</p>
+  <figure><figcaption><h3 class="obs ref">V783 Cyg</h3><span id="obsTimes"></span></figcaption>
+    <canvas id="observed" role="img" aria-label="Reconstructed stellar light curve over one observed modulation period."></canvas></figure>
+  <figure><figcaption><h3 class="mod">Model 2720</h3><span id="modTimes"></span></figcaption>
+    <canvas id="modeled" role="img" aria-label="Model light curve over the full beat with the selected viewing angle."></canvas></figure>
+  <p class="caption" id="comparison"></p>
+</section>
+<section id="figures">
+  <h2>Modulation at fixed pulsation phase</h2>
+  <p class="caption">The original animations use a pole-on view. Each loop covers one modulation cycle in 3.6 seconds. The gray bands in Figures 4 and 5 span the range of each curve. Positive changes in the lower panels indicate brightening.</p>
+  <div class="grid">
+    <figure><figcaption><h3>Figure 4 · V783 Cyg</h3><a href="figures/V783.gif" download>Download GIF</a></figcaption>
+      <button class="movie" data-file="V783" aria-label="Play Figure 4"><img loading="lazy" width="1123" height="801" src="figures/V783.png" alt="V783 Cyg and model 2720 in the Kepler band, with brightening in millimagnitudes."><span>▶ Play</span></button>
+    </figure>
+    <figure><figcaption><h3>Figure 5 · Z CVn</h3><a href="figures/ZCVn.gif" download>Download GIF</a></figcaption>
+      <button class="movie" data-file="ZCVn" aria-label="Play Figure 5"><img loading="lazy" width="1123" height="801" src="figures/ZCVn.png" alt="Z CVn and model 2720 in the V band, with brightening in millimagnitudes."><span>▶ Play</span></button>
+    </figure>
+  </div>
+  <figure class="overlay"><figcaption><h3>Figure 6 · V783 Cyg and V355 Lyr</h3><a href="figures/overlay.gif" download>Download GIF</a></figcaption>
+    <button class="movie" data-file="overlay" aria-label="Play Figure 6"><img loading="lazy" width="1131" height="1025" src="figures/overlay.png" alt="Mean Kepler pulses and signed brightening of V783 Cyg and the secondary modulation of V355 Lyr, compared with the model."><span>▶ Play</span></button>
+    <p class="caption">The gray band marks phases 0.30–0.50. Near phase 0.40 the model gives a second peak in the modulation. At the V783 Cyg scale the semiamplitude there is 41.05 mmag in the model and 2.02 mmag in the Kepler reconstruction.</p>
+  </figure>
+</section>
+<section id="physics">
+  <h2>Dipole motion and the light curve</h2>
+  <div class="theory">
+    <article>
+      <h3>Surface displacement</h3>
+      <p>We follow the fundamental radial pulsation of a full stellar model with MESA-TDC. The dipole that grows on this moving background couples two GYRE modes with acoustic and gravity orders (<i>n</i><sub>p</sub>, <i>n</i><sub>g</sub>) = (0, 221) and (1, 202). We calculate their combined motion with <code>star_floquet</code>.</p>
+      <p>At colatitude ϑ from the dipole axis, the angular dependence is <i>Y</i> = cos ϑ. Let ξ<sub>r</sub> and ξ<sub>h</sub> be the radial and horizontal displacement coefficients. Along the radial direction and the direction of increasing ϑ the surface moves by</p>
+      <div class="eq"><b>ξ</b> = ξ<sub>r</sub> cos ϑ <b>r̂</b> − ξ<sub>h</sub> sin ϑ <b>ϑ̂</b>.</div>
+      <p>One pole moves outward as the other moves inward. At the equator the dipole motion is horizontal. To first order the outline shifts relative to the stellar center and the projected area is unchanged.</p>
+    </article>
+    <article>
+      <h3>Phase drift</h3>
+      <p>Compare the dipole at successive maxima of the stellar radius. Its phase advances by Δψ = 16.342° per radial period <i>P</i><sub>0</sub> = 0.677151 d. The time for one full turn is</p>
+      <div class="eq"><i>P</i><sub>beat</sub> = <span class="frac"><span>360°</span><span>|Δψ|</span></span> <i>P</i><sub>0</sub> = 14.917 d.</div>
+      <p>Let ϕ be pulsation phase, Θ(ϕ) the complex polar temperature perturbation normalized to unit peak modulus, and 𝒯 the peak fractional polar temperature amplitude. With beat phase ψ(<i>t</i>) = 2π<i>t</i>/<i>P</i><sub>beat</sub> + ψ(0) in radians,</p>
+      <div class="eq">Δ ln <i>T</i><sub>eff</sub> = 𝒯 Re[Θ(ϕ)<i>e</i><sup>iψ(t)</sup>] cos ϑ.</div>
+      <p>We hold 𝒯 fixed over one beat. The relative phase changes from one pulse to the next, so the dipole can brighten one maximum and dim another.</p>
+    </article>
+    <article>
+      <h3>Viewing angle</h3>
+      <p>Let <i>i</i> be the angle between the line of sight and the dipole axis, and <i>u</i> the cosine of the angle between the surface normal and the line of sight. For uniform intensity the projected disk average is</p>
+      <div class="eq">⟨<i>Y</i>⟩ = cos <i>i</i> <span class="frac"><span>∫₀¹ <i>u</i>² d<i>u</i></span><span>∫₀¹ <i>u</i> d<i>u</i></span></span> = ⅔ cos <i>i</i>.</div>
+      <p>At 60° half the pole-on signal remains. At 90° the bright and dim halves cancel. Looking toward the opposite pole reverses the sign. Changing the viewing angle leaves the stellar oscillation unchanged. Surface shading only illustrates curvature.</p>
+    </article>
+    <article>
+      <h3>Modulation of maximum light</h3>
+      <p>Let <i>m</i><sub>0</sub>(ϕ) be the mean pulse, <i>b</i> the modulation phase in cycles, and <i>C</i>(ϕ) the complex coefficient of the first modulation harmonic. The magnitude at each phase is</p>
+      <div class="eq"><i>m</i>(ϕ, <i>b</i>) = <i>m</i><sub>0</sub>(ϕ) + Re[<i>C</i>(ϕ)<i>e</i><sup>2πi<i>b</i></sup>].</div>
+      <p>For the model, <i>C</i> is the pole-on coefficient multiplied by cos <i>i</i>. We adjust 𝒯 once per star to match the variation of maximum light in the pole-on view. This sets the illustration’s amplitude. The linear calculation does not determine nonlinear saturation.</p>
+      <p>We retain 100 pulsation harmonics for the model. The Kepler calculation averages each exposure over 29.4 minutes. The surface uses all 749 profiles in cycle 489.</p>
+    </article>
+  </div>
+  <p class="caption sources">We fit the rectified Kepler photometry of <a href="https://doi.org/10.1088/0067-0049/213/2/31">Benkő et al. (2014)</a> with 18 pulsation harmonics for V783 Cyg and 14 for V355 Lyr. For Z CVn we reconstruct the <i>V</i>-band light curve using the coefficients in Table B1 of <a href="https://doi.org/10.1093/mnras/stx2737">Skarka et al. (2018)</a>.</p>
+</section>
+</main>
+<footer><a href="https://github.com/Debraheem/blazhko_modulation_visualizer">Source on GitHub</a><a href="#viewer">Back to the model ↑</a></footer>
+</body>
+</html>

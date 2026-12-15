@@ -1,0 +1,34 @@
+# Blazhko modulation in an RR Lyrae star
+
+**[Open the interactive model](https://debraheem.github.io/blazhko_modulation_visualizer/)**
+
+Follow a growing dipole on the nonlinear radial pulsation of MESA model 2720. Choose V783 Cyg or Z CVn to compare the model with a reconstructed stellar light curve. The two stars use different photometric bands and amplitude calibrations.
+
+## Using the viewer
+
+- Drag the viewing angle from one pole through the equator to the other pole. The disk-integrated dipole signal goes through zero at 90°.
+- Drag the time slider to pause. Step by one pulse to compare the surface at the same pulsation phase. The space bar toggles playback when the page has focus. The arrow keys step through a pulse.
+- Compare the brightening in millimagnitudes, then follow the maxima and minima over one modulation cycle. Drag either long light curve to set the modulation phase. Each series uses its own period.
+- The three original GIFs play independently of the interactive model. They show the pole-on calibration. Downloads retain the original colors. The page follows the system theme and offers light and dark modes.
+
+## What the model calculates
+
+The surface motion and temperature perturbation come from the growing dipole in a full-star Floquet calculation on radial cycle 489. The coupled static GYRE modes have orders (0, 221) and (1, 202). The radial period is 0.677151 d. The dipole phase advances by 16.342° per radial period and the beat takes 14.916875 d. We set the dipole amplitude by matching the variation of maximum light in a pole-on view. The linear calculation does not predict saturation.
+
+| Reference | Band | Observed pulsation | Modulation | Peak polar temperature amplitude |
+| --- | --- | ---: | ---: | ---: |
+| V783 Cyg | Kepler | 0.620689 d | 27.667 d | 4.61% |
+| Z CVn | V | 0.653950 d | 22.931 d | 11.61% |
+
+The reconstruction of V783 Cyg and the Figure 6 comparison with V355 Lyr use [Benkő et al. (2014)](https://doi.org/10.1088/0067-0049/213/2/31). The Z CVn curve uses the published coefficients from [Skarka et al. (2018)](https://doi.org/10.1093/mnras/stx2737).
+
+## Files and units
+
+Open [docs/index.html](docs/index.html) with its adjacent files in a browser. GitHub Pages serves the same directory from the main branch. No package installation or build is needed.
+
+- `series.js` contains only the surface samples, photometric fits and calibration values used in this viewer. Periods and elapsed times are in days.
+- Each row of `fields` gives the native phase, radius in solar radii, effective temperature in kelvin and three pairs of real and imaginary components. These are fractional polar temperature, radial displacement and horizontal displacement. The displacements are in solar radii. Add `phase0` to the plotted phase to sample the native grid.
+- `light` and `obs` contain the mean magnitude and the real and imaginary parts of the first modulation coefficient at uniformly spaced pulsation phases. Both use the phase origin of their own mean maximum light. The model coefficient includes the pole-on disk projection.
+- `viewer.js` evaluates the surface and photometry in the browser. The model uses 100 pulsation harmonics. Kepler exposures average 29.4 minutes. The photometry excludes the illustrative shading on the disks.
+
+The site uses local scripts, styles and images. There are no tracking scripts, forms, server-side calculations or keys. Visitors can download the plotted data. GitHub Pages serves the files according to [its publishing and HTTPS settings](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https).
