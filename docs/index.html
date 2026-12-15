@@ -8,21 +8,35 @@
 <meta name="description" content="Compare the changing surface of two RR Lyrae models with V783 Cyg, Z CVn, OGLE-02456 and OGLE-01078. Rotate the dipole axis and follow one beat.">
 <title>Blazhko modulation in an RR Lyrae star</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=6">
-<link rel="stylesheet" href="spectra.css">
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="spectra.css?v=2">
 <script defer src="series.js"></script>
 <script defer src="ogle.js"></script>
-<script defer src="stars.js"></script>
-<script defer src="viewer.js?v=6"></script>
+<script defer src="stars.js?v=3"></script>
+<script defer src="managua.js"></script>
+<script defer src="viewer.js?v=7"></script>
 <script defer src="spectra-data.js"></script>
 <script defer src="spectra.js"></script>
 </head>
 <body>
 <header>
   <div class="identity"><img src="mark.svg" alt="" width="38" height="38"><h1>Blazhko modulation</h1></div>
-  <nav aria-label="Sections"><a id="dipolePlots" href="dipole.html">Dipole plots</a><a href="#cycles">Light curves</a><a href="#spectra">Spectra</a><a href="#figures">Animations</a><a href="#physics">Equations</a><a id="allModes" href="2742.html">Model 2742</a></nav>
+  <nav class="pages" aria-label="Site pages">
+    <span aria-current="page">Surface</span>
+    <a id="dipolePlots" href="dipole.html">Dipole plots</a>
+    <a id="interiorLink" href="interior/index.html" target="_blank" rel="noopener" aria-label="Interior (opens in a new tab)">Interior ↗</a>
+    <a id="allModes" href="2742.html">Model 2742</a>
+  </nav>
   <label class="theme">Theme <select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 </header>
+<nav class="sections" aria-label="On this page">
+  <span>On this page</span>
+  <a href="#viewer">Surface model</a>
+  <a href="#cycles">Light curves</a>
+  <a href="#spectra">Spectra</a>
+  <a href="#figures">Animations</a>
+  <a href="#physics">Equations</a>
+</nav>
 <main>
 <noscript>The surface viewer needs JavaScript. The equations and original GIF downloads are available below.</noscript>
 <section id="viewer" aria-label="Interactive pulsation model">

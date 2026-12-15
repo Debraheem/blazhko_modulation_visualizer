@@ -14,10 +14,6 @@
 @media (min-width:741px) and (max-width:1180px){
   .spectrumPlots figcaption {align-items:flex-start;flex-direction:column}
 }
-@media (max-width:1100px) {
-  header {flex-wrap:wrap}
-  nav {order:3;flex:1 1 100%;justify-content:space-between;flex-wrap:wrap;row-gap:7px}
-}
 @media (max-width:520px){
   .spectrumControls {gap:8px}
   .spectrumControls label {font-size:13px}

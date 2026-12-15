@@ -13,11 +13,8 @@
 body {margin:0 auto;padding:0 clamp(14px,3.4vw,54px);max-width:1430px;background:var(--paper);color:var(--ink);font:18px/1.45 "Times New Roman",Times,serif;font-variant-numeric:tabular-nums}
 header,nav,.identity,.choose,.intro,.playback,.clock,.adjust,.angle,label,.phases,.pair,.topline,figcaption,footer,.switch,.legend {display:flex;align-items:center;gap:12px}
 header,.intro,figcaption,.topline,.phases,footer {justify-content:space-between}
-header {padding:15px 0;border-bottom:1px solid var(--ink)}
-nav {gap:24px;margin-left:auto;margin-right:18px}
 a {color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
-nav a {color:var(--muted);text-decoration:none}
-nav a:hover,a:hover {text-decoration:underline;color:var(--rust)}
+a:hover {color:var(--rust)}
 h1,h2,h3,p,figure {margin:0;font-weight:normal}
 h1 {font-size:clamp(23px,2.2vw,32px);letter-spacing:-.025em;line-height:1.1}
 h2 {font-size:clamp(22px,2vw,28px);line-height:1.22}
@@ -30,6 +27,32 @@ button,select {display:inline-flex;align-items:center;justify-content:center;bor
 select {padding:6px}
 button:hover,select:hover {border-color:var(--blue);color:var(--blue)}
 button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {outline:2px solid var(--blue);outline-offset:3px}
+/* Page tabs and in-page section links */
+header {padding:13px 0 0;align-items:stretch;border-bottom:1px solid var(--line)}
+.identity,.theme {padding-bottom:12px}
+.pages {align-items:stretch;gap:3px}
+.pages > * {
+  display:flex;align-items:center;justify-content:center;white-space:nowrap;
+  padding:8px clamp(12px,1.45vw,22px) 12px;border-bottom:3px solid transparent;
+  border-radius:5px 5px 0 0;text-decoration:none;color:var(--muted)
+}
+.pages a:hover {color:var(--ink);background:var(--soft)}
+.pages [aria-current] {font-weight:650;border-color:var(--blue);color:var(--blue);background:var(--soft)}
+nav.sections {flex-wrap:wrap;gap:6px 20px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sections span {color:var(--muted);font-weight:600}
+.sections a {text-decoration-color:var(--line);white-space:nowrap}
+.sections a:hover {text-decoration-color:currentColor}
+@media (max-width:940px) {
+  header {flex-wrap:wrap;row-gap:0}
+  .pages {order:3;flex:1 1 100%}
+  .pages > * {flex:auto;padding:10px 5px}
+}
+@media (max-width:540px) {
+  .pages {font-size:clamp(11px,3.2vw,14px);gap:0}
+  .pages > * {padding:10px 2px}
+  nav.sections {gap:7px 14px;font-size:12px}
+  .sections span {flex-basis:100%}
+}
 .primary,[aria-pressed=true] {background:var(--deep);color:var(--button);border-color:var(--deep)}
 .primary:hover,[aria-pressed=true]:hover {color:var(--button);opacity:.91}
 .switch,.pair {gap:0}
@@ -109,7 +132,7 @@ footer {flex-wrap:wrap;border-top:1px solid var(--ink);padding:21px 0 32px}
   .disks .reading {min-height:44px}
 }
 @media(max-width:900px){
-  nav {gap:12px;margin:0}.theme {font-size:0;gap:0}
+  .theme {font-size:0;gap:0}
   .angle {flex-basis:100%}
   .legend span {font-size:14px}
   .intro {flex-wrap:wrap}
@@ -120,9 +143,7 @@ footer {flex-wrap:wrap;border-top:1px solid var(--ink);padding:21px 0 32px}
   .playback {gap:6px}
 }
 @media(max-width:740px){
-  header {flex-wrap:wrap;gap:10px;padding:11px 0}
   .identity {gap:7px}.identity img {width:30px;height:30px}
-  nav {order:3;flex-basis:100%;justify-content:space-between}
   .intro {padding:14px 0}.choose {justify-content:space-between;width:100%}
   .playback {flex-wrap:wrap;justify-content:space-between}
   .clock {flex-basis:calc(100% - 130px)}
@@ -169,16 +190,6 @@ footer {flex-wrap:wrap;border-top:1px solid var(--ink);padding:21px 0 32px}
   .adjust {padding-block:10px}
 }
 @media (max-height:500px){.playback {position:static}}
-
-@media (max-width:1000px){
-  nav {gap:11px;margin-inline:0}
-  nav a {white-space:nowrap}
-}
-@media (max-width:800px){
-  header {flex-wrap:wrap}
-  nav {order:3;flex:1 1 100%;justify-content:space-between;flex-wrap:wrap;row-gap:7px}
-}
-@media (max-width:420px){nav {font-size:13px;column-gap:7px}}
 
 /* Keep the same control order on the surface and dipole pages. */
 .switch button {min-width:0;padding-inline:14px}

@@ -8,19 +8,31 @@
 <meta name="description" content="Measure the dipole temperature, surface displacements and brightening of RR Lyrae models 2720 and 2742 at any pulsation and Blazhko phase.">
 <title>Dipole plots · Blazhko modulation</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script defer src="series.js"></script>
 <script defer src="ogle.js"></script>
-<script defer src="stars.js?v=2"></script>
+<script defer src="stars.js?v=3"></script>
 <script defer src="dipole.js?v=2"></script>
 <link rel="stylesheet" href="dipole.css?v=2">
 </head>
 <body>
 <header>
   <div class="identity"><img src="mark.svg" alt="" width="38" height="38"><h1>Blazhko modulation</h1></div>
-  <nav aria-label="Sections"><a id="back" href="index.html">← Surface viewer</a><a href="#downloads">Downloads</a><a id="spectraLink" href="index.html#spectra">Spectra</a><a id="equations" href="index.html#physics">Equations</a><a id="allModes" href="2742.html">Model 2742</a></nav>
+  <nav class="pages" aria-label="Site pages">
+    <a id="back" href="index.html">Surface</a>
+    <span aria-current="page">Dipole plots</span>
+    <a id="interiorLink" href="interior/index.html" target="_blank" rel="noopener" aria-label="Interior (opens in a new tab)">Interior ↗</a>
+    <a id="allModes" href="2742.html">Model 2742</a>
+  </nav>
   <label class="theme">Theme <select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 </header>
+<nav class="sections" aria-label="On this page">
+  <span>On this page</span>
+  <a href="#viewer">Phase controls</a>
+  <a href="#displacement">Displacements</a>
+  <a href="#brightening">Brightening</a>
+  <a href="#downloads">Downloads</a>
+</nav>
 <main>
 <noscript>Use the downloads below for the animations and the plotted values. The interactive plot needs JavaScript.</noscript>
 <section id="viewer">
@@ -47,17 +59,18 @@
   </div>
   <figure><figcaption><h3>Polar temperature change (%)</h3><output id="t"></output></figcaption>
     <canvas role="img" aria-label="Dipole temperature perturbation in percent"></canvas></figure>
-  <figure><figcaption><h3>Polar radial displacement (% of ⟨R⟩)</h3><output id="r"></output></figcaption>
+  <figure id="displacement"><figcaption><h3>Polar radial displacement (% of ⟨R⟩)</h3><output id="r"></output></figcaption>
     <canvas role="img" aria-label="Radial displacement in percent of mean radius"></canvas></figure>
   <figure><figcaption><h3>Horizontal displacement at equator (km)</h3><output id="h"></output></figcaption>
     <canvas role="img" aria-label="Horizontal displacement in kilometres"></canvas></figure>
-  <figure><figcaption><h3><span id="band"></span> brightening (mmag)</h3>
+  <figure id="brightening"><figcaption><h3><span id="band"></span> brightening (mmag)</h3>
     <label class="inclination">Viewing angle <input type="range" min="0" max="180" step="0.1" value="60" id="inc"><output id="angle" for="inc">60.0°</output></label>
     <output id="l"></output></figcaption>
     <canvas role="img" aria-label="Dipole brightening in millimagnitudes"></canvas></figure>
   <p id="xlabel"></p>
   <p class="caption">Drag on any panel to read all four values at the same pulsation phase. Play advances the Blazhko phase. Gray spans the full range over one beat. The dashed line marks maximum light of the mean pulse.</p>
   <p class="caption" id="peakNote"></p>
+  <p class="caption">The surface viewer also shows the <a id="spectraLink" href="index.html#spectra">side-peak spectra</a> and the <a id="equations" href="index.html#physics">equations for the light curve</a>.</p>
 </section>
 <section id="downloads">
   <h2>Downloads</h2>

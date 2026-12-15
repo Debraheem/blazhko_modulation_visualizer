@@ -13,6 +13,14 @@ Choose one of four reference stars to follow a growing dipole on the full-amplit
 
 The orders label the leading low-frequency component of the model dipole. Photometry alone cannot identify the mode of the observed star. At each modulation phase we find the brightest point of the pulse. The semiamplitude of the first Fourier harmonic of these maxima sets the pole-on model scale. We choose phase zero at the bright maximum of the fitted sinusoid.
 
+## [Inside a pulsating star](https://debraheem.github.io/blazhko_modulation_visualizer/interior/)
+
+The **Interior** tab opens a separate view of the selected model. Click on the whole-star mass profile to center a shell, or drag across the plot to set its boundaries. Drag on the detailed profiles to narrow the interval. Choose a region from the menu to return to the core, the hydrogen-burning shell or the envelope.
+
+Play moves the same material faces in both views. The radial pulse is measured from each layer’s time-averaged radius. At latitude λ the dipole adds ξᵣ sin λ along the radius and ξₕ cos λ toward the north. Color gives the signed dipole components. To see the physical proportions, set motion to **1×** and clear **Expand thin layers**. The pulse and beat phases advance together.
+
+The interior uses the revised cycles and GYRE basis described below. The peak polar temperature perturbation is fixed at 0.01% for every dipole. This common normalization allows comparisons across the seven growing solutions. The surface animations use amplitudes fitted to photometry.
+
 ## [Power in the Blazhko side peaks](https://debraheem.github.io/blazhko_modulation_visualizer/#spectra)
 
 The two panels show the power on either side of the fundamental or one of its harmonics. Each panel uses the pulsation frequency of its own light curve. Choose the star on the surface viewer or select V355 Lyr or V450 Lyr in the spectra section. The [2742 comparisons](https://debraheem.github.io/blazhko_modulation_visualizer/2742.html#spectra) include all six dipoles and both periods of the double modulation in OGLE-14592.
@@ -64,11 +72,12 @@ Open [docs/index.html](docs/index.html) with its adjacent files in a browser. Gi
 - `series.js` and `ogle.js` contain only the surface samples, photometric fits and calibration values used in this viewer. Periods and elapsed times are in days.
 - Each row of `fields` gives the native phase, radius in solar radii, effective temperature in kelvin and three pairs of real and imaginary components. These are fractional polar temperature, radial displacement and horizontal displacement. The displacements are in solar radii. Add `phase0` to the plotted phase to sample the native grid.
 - `light` and `obs` contain the mean magnitude and the real and imaginary parts of the first modulation coefficient at uniformly spaced pulsation phases. Both use the phase origin of their own mean maximum light. The model coefficient includes the pole-on disk projection.
+- `interior/` holds the shell viewer. It loads one generated data file per model on demand. In `data/2720.js` and `data/2742.js`, `grid` contains enclosed mass in solar masses, mean radii in km, the pulse phase grid, the radial excursions in m at the original material faces and the displacement basis. Each entry in `modes` gives the peak coefficients in m, the complex periodic state and the phase drift per pulse. Arrays are base64-encoded little-endian floats. Mass, mean radius, phase and complex state use double precision.
 - `viewer.js` evaluates the surface and photometry in the browser. The radial pulse uses 100 harmonics in both models. Kepler exposures average 29.4 minutes. The photometry excludes the illustrative shading on the disks.
 
 The site uses local scripts, styles and images. There are no tracking scripts, forms, server-side calculations or keys. Visitors can download the plotted data. GitHub Pages serves the files according to [its publishing and HTTPS settings](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https).
 
-The left disk uses the Managua palette from [Fabio Crameri’s Scientific colour maps](https://doi.org/10.5281/zenodo.1243862). The palette’s MIT notice is included in [viewer.js](docs/viewer.js).
+The dipole disk and the interior cutaways use the Managua palette from [Fabio Crameri’s Scientific colour maps](https://doi.org/10.5281/zenodo.1243862). The palette’s MIT notice is included in [managua.js](docs/managua.js).
 
 ## Citation
 

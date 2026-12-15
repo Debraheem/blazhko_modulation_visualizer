@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Choose a mass shell in an RR Lyrae model. Follow the radial pulse and dipole motion through the core, hydrogen-burning shell and envelope.">
+<title>Stellar interior · Blazhko modulation</title>
+<link rel="icon" href="../mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css?v=7">
+<link rel="stylesheet" href="interior.css">
+<script defer src="../managua.js"></script>
+<script defer src="interior.js"></script>
+</head>
+<body>
+<header>
+  <div class="identity"><img src="../mark.svg" alt="" width="38" height="38"><h1>Blazhko modulation</h1></div>
+  <nav class="pages" aria-label="Site pages">
+    <a id="surfaceLink" href="../index.html">Surface</a>
+    <a id="phaseLink" href="../dipole.html">Dipole plots</a>
+    <span aria-current="page">Interior</span>
+    <a id="modelLink" href="../2742.html">Model 2742</a>
+  </nav>
+  <label class="theme">Theme <select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</header>
+<nav class="sections" aria-label="On this page">
+  <span>On this page</span>
+  <a href="#overview">Whole star</a>
+  <a href="#scene">Moving cutaway</a>
+  <a href="#profile">Displacement by mass</a>
+  <a href="#guide">Reading the plots</a>
+</nav>
+<main id="viewer">
+  <div class="intro">
+    <div>
+      <h2>Inside a pulsating star</h2>
+      <p>Choose a mass shell and follow its motion through the radial pulse.</p>
+    </div>
+    <div class="actions">
+      <label>Model · gravity orders · beat period
+        <select id="mode">
+        <option value="221">2720 · 221 and 202 · 14.917 d</option>
+        <option value="194">2742 · 194 and 193 · 262.477 d</option>
+        <option value="195">2742 · 195 and 192 · 87.744 d</option>
+        <option value="196">2742 · 196 and 191 · 52.394 d</option>
+        <option value="197">2742 · 197 and 190 · 37.347 d</option>
+        <option value="198">2742 · 198 and 189 · 28.905 d</option>
+        <option value="199">2742 · 199 and 189 · 23.550 d</option>
+        </select>
+      </label>
+      <button id="restore">Reset</button>
+    </div>
+  </div>
+  <p id="pairNote" hidden>The double modulation uses two modes. This view shows the longer period. Choose 195 and 192 to inspect the other mode.</p>
+  <noscript>Enable JavaScript to display the moving shell and profiles.</noscript>
+  <div id="status" role="status" hidden>
+    <span id="message"></span>
+    <button id="retry" hidden>Retry</button>
+  </div>
+  <div class="layout" id="panels" hidden>
+    <section class="pad" id="overview">
+      <div class="sectionHead">
+        <h3>Whole star</h3>
+        <select aria-label="Choose a region" id="region">
+          <option value="all">Whole star</option>
+          <option value="core">Convective core</option>
+          <option value="rad">Radiative interior</option>
+          <option value="burn">H-burning band</option>
+          <option value="shell" selected>H-shell close-up</option>
+          <option value="env">Outer envelope</option>
+          <option value="surf">Near surface</option>
+          <option value="custom" hidden disabled>Custom interval</option>
+        </select>
+      </div>
+      <p class="guide">Click to place a shell or drag to choose its edges.</p>
+      <div class="key"><span><i class="line"></i>Radial</span><span><i class="line hor"></i>Horizontal</span><span>Peak dipole (m, log scale)</span></div>
+      <canvas id="whole" aria-label="Peak dipole amplitudes on a logarithmic scale against enclosed mass. Click a layer or drag a range."></canvas>
+      <div class="axis">Enclosed mass (M☉)</div>
+      <div class="key"><span><i class="band"></i>Convective core</span><span><i class="band hyd"></i>H burning</span><span><i class="band brush"></i>Selected shell</span></div>
+      <div class="row sliders">
+        <label>Center <output id="posval"></output><input type="range" id="pos" min="0" max="1" step="any"></label>
+        <label>Width <output id="widthval"></output><input id="width" type="range" min="0" max="1" step="any"></label>
+      </div>
+    </section>
+    <section id="scene">
+      <div class="toolbar">
+        <button id="play">▶ Play</button>
+        <label>Pulse phase <output id="pval"></output><input type="range" id="pulse" min="0" max="1" step="any"></label>
+        <label>Beat phase <output id="bval"></output><input type="range" id="beat" min="0" max="1" step="any"></label>
+      </div>
+      <div class="sectionHead">
+        <h3>Moving cutaway</h3>
+        <div class="mapSwitch" role="group" aria-label="Dipole color maps">
+          <button id="both" class="active">Both</button>
+          <button id="onlyr">Radial</button>
+          <button id="onlyh">Horizontal</button>
+        </div>
+      </div>
+      <div class="views" id="views">
+        <article id="pr">
+          <h4>Radial dipole</h4>
+          <canvas id="r" aria-label="Rotatable moving wedge colored by radial dipole displacement"></canvas>
+          <div class="shade"></div><div class="colorScale"><span>Inward <b id="rmin"></b></span><span>0</span><span>Outward <b id="rmax"></b></span></div>
+        </article>
+        <article id="ph">
+          <h4>Horizontal dipole</h4>
+          <canvas id="h" aria-label="Rotatable moving wedge colored by northward dipole displacement"></canvas>
+          <div class="shade"></div><div class="colorScale"><span>South <b id="hmin"></b></span><span>0</span><span>North <b id="hmax"></b></span></div>
+        </article>
+      </div>
+      <div class="row angles">
+        <label>Rotation <output id="azval"></output><input type="range" id="az" min="-90" max="110" value="-18"></label>
+        <label>Tilt <output id="elval"></output><input type="range" id="el" min="-65" max="65" value="-19"></label>
+        <label class="check"><input id="ghost" type="checkbox" checked>Reference outline</label>
+      </div>
+      <div class="row motion">
+        <label>Move with
+          <select id="motion">
+            <option value="sum">Pulse + dipole</option>
+            <option value="pulse">Radial pulse only</option>
+            <option value="dip">Dipole only</option>
+          </select></label>
+        <label class="gain">Exaggeration <output id="ampval"></output><input type="range" id="amp" min="0" max="1" step="any"></label>
+        <button id="physical">1× motion</button>
+        <button id="auto" class="active">Auto</button>
+      </div>
+      <div class="row options"><span class="note">Drag to rotate. Exaggeration changes motion only. Colors show the dipole.</span>
+        <label class="check"><input type="checkbox" id="stretch" checked>Expand thin layers</label>
+      </div>
+      <div id="faces">
+        <table aria-label="Displacement at both shell boundaries"><thead><tr><th>Face</th><th>Mass (M☉)</th><th>Radial pulse</th><th>Polar ξᵣ</th><th>Equatorial ξₕ</th></tr></thead><tbody id="rows"></tbody></table>
+        <div id="thick"></div>
+      </div>
+    </section>
+    <section class="pad" id="profile">
+      <div class="sectionHead">
+        <h3>Displacement by mass</h3>
+        <select aria-label="Profile type" id="view">
+          <option value="signed">At this phase</option>
+          <option value="peak">Peak amplitude</option>
+        </select>
+      </div>
+      <p id="scope">Drag to refine the selection. Dots mark the two shell boundaries.</p>
+      <canvas id="local" aria-label="Radial and horizontal dipole profiles against mass, with selected boundaries."></canvas>
+      <div class="axis">Enclosed mass (M☉)</div>
+      <div id="reading"></div>
+    </section>
+  </div>
+  <p class="caption" id="stats" hidden></p>
+  <details id="guide">
+    <summary>How to read the geometry, phases and scales</summary>
+    <p>The whole-star chart always spans the center to the surface. It shows peak dipole amplitudes on a logarithmic scale. Click to center a shell, or drag in either direction to choose its inner and outer faces. Both plots select the same material. The detailed plot shows neighboring layers for context. Move the pointer over it to read individual values. Use the H-shell close-up to return to the two extrema bracketing the largest resolved horizontal gradient.</p>
+    <p>Both views show the same wedge spanning 60° in longitude and latitudes −35° to +35°. At a rotation of −60° you look into the inner face. At +110° you see the outer face. The dashed lines trace the wedge at its cycle-mean radii without the dipole. A slight tilt reveals the cut faces. The optional thickness stretch spreads narrow layers apart in the reference wedge. Uncheck it and select 1× motion to view the physical proportions.</p>
+    <p>At latitude λ a material point moves radially by the saved change in radius relative to the time mean plus ξᵣ sin λ, and toward the north by ξₕ cos λ. Choose the radial pulse, the dipole, or both. The same exaggeration multiplies all selected displacement components. Auto chooses one factor for that interval and holds it fixed through playback. The silhouette can distort or fold at high exaggeration. Such folds have no direct physical interpretation.</p>
+    <p>The two Managua color scales show the signed dipole components relative to the radially pulsating star. They stay fixed over both phases for each selection. Each map has its own units and limits. The table and plots give the coefficients at the pole and equator. A positive sign means outward or northward displacement. Color describes position. Velocity can have either sign at that position. The radial pulse column is the instantaneous change in the radius of each boundary from its cycle mean.</p>
+    <p>Play advances pulse and beat phase together at their calculated frequency ratio. Pulse phase zero is maximum photospheric radius. Each solution has its own beat origin. The peak of each component is taken over the sampled pulse and continuous beat phase separately at each mass. A peak profile therefore need not occur at a single instant. The two plots use the full mass grid. The 3D view samples the depth of broad intervals for display.</p>
+    <p>The models use saved nonlinear cycles 489 (2720) and 317 (2742) with GYRE 82a7200d. Each choice is a single growing Floquet solution with the growth factored out. We set the peak polar temperature perturbation to 0.01% for every dipole here. The surface viewer uses the fitted photometric amplitudes. As in the spectra, the revised calculation gives slightly different beat periods from the original animations. The calculation leaves the saturation amplitude of the dipole open. The core boundary marks central convection. The H-burning band is above half the peak local hydrogen-burning rate. The sharp composition jump just outside the core is unresolved and excluded from the gradient search.</p>
+
+  </details>
+</main>
+<footer><span>© 2026 Ebraheem Farag. Please <a href="https://github.com/Debraheem/blazhko_modulation_visualizer#citation">cite this viewer</a> if you use its figures or results.</span><a href="https://github.com/Debraheem/blazhko_modulation_visualizer">Source on GitHub</a><a href="#viewer">Back to the model ↑</a></footer>
+</body>
+</html>

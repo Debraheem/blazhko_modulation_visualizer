@@ -1,0 +1,140 @@
+/* All curves and labels use the site's theme. The displacement map stays fixed. */
+:root {
+  --core:#dfedf9; --hydrogen:#fdebc0; --select:#007569; --brush:#00867630;
+  --guide:#758c9e; --axis:#8aa0ae
+}
+:root[data-dark] {
+  --core:#20364d; --hydrogen:#46371e; --select:#6de3cc; --brush:#47cfb933;
+  --guide:#bccedd; --axis:#8aa6bb
+}
+[hidden] {display:none !important}
+#status {padding:32px;text-align:center;background:var(--soft);color:var(--muted)}
+#pairNote {margin-bottom:12px}
+.actions,.row,.toolbar,.views,.sectionHead,.key,.mapSwitch,.colorScale {
+  display:flex;align-items:center;justify-content:space-between;gap:13px
+}
+.actions {align-items:end}
+.actions label,.layout label {display:block;font:600 12px/1.4 var(--sans);color:var(--muted)}
+#mode,#motion {display:block;width:100%;margin-top:3px}
+.layout {
+  display:grid;gap:14px;align-items:stretch;font:14px/1.4 var(--sans);
+  grid-template-columns:minmax(370px,40fr) minmax(520px,60fr);
+  grid-template-areas:"overview scene" "profile scene"
+}
+.layout section {padding:0;margin:0;border:1px solid var(--line);border-radius:8px;min-width:0;overflow:hidden}
+.layout .pad {padding:13px 15px}
+#overview {grid-area:overview}
+#profile {grid-area:profile}
+#scene {grid-area:scene;display:flex;flex-direction:column}
+.sectionHead {gap:6px;flex-wrap:wrap}
+.layout h3 {font:600 16px/1.3 var(--sans);letter-spacing:-.3px}
+.layout h4 {font:600 14px/1.3 var(--sans);margin:0}
+.layout p,.note,.axis,#thick {color:var(--muted);font-size:12px;margin-top:5px}
+.layout button,.layout select {font-size:13px;padding:6px 8px;min-height:33px}
+.layout input[type=range] {height:18px;display:block;margin-top:5px}
+.layout label.check {display:flex;gap:6px;align-items:center;font-weight:500;cursor:pointer}
+.layout output {float:right;margin-left:4px;color:var(--blue);font-weight:650}
+.layout canvas {touch-action:none;cursor:crosshair}
+#whole {height:144px}
+#local {height:244px}
+#reading {line-height:1.6;background:var(--soft);border-radius:5px;padding:5px 8px;margin-top:7px;font-size:12px}
+#reading .r,td:nth-child(4) {color:var(--blue)}
+#reading .h,td:nth-child(5) {color:var(--rust)}
+.axis {text-align:center;margin:0}
+.key {font-size:12px;justify-content:flex-start;flex-wrap:wrap;gap:4px 13px;margin:8px 0 2px;color:var(--muted)}
+.key span {display:flex;align-items:center;gap:5px}
+.line,.band {display:inline-block;width:15px;height:2.5px;background:var(--blue);border-radius:2px}
+.hor {background:var(--rust)}
+.band {background:var(--core);width:11px;height:11px}
+.hyd {background:var(--hydrogen)}
+.brush {background:var(--select)}
+#region {max-width:56%}
+.sliders {margin-top:9px;gap:14px}
+.sliders label,.toolbar label,.angles label:not(.check),.gain {flex:1;min-width:0}
+.toolbar {background:var(--soft);border-bottom:1px solid var(--line);padding:13px 16px;gap:18px}
+#play {min-width:86px;min-height:38px;font-size:14px}
+#play,.layout button.active {background:var(--deep);color:var(--button);border-color:var(--deep)}
+#scene .sectionHead {padding:12px 16px 0}
+.mapSwitch {gap:4px}
+.mapSwitch button {min-height:29px;padding:4px 9px}
+.views {align-items:stretch;gap:0;text-align:center;flex:1}
+.views article {display:flex;flex-direction:column;flex:1;padding:10px 16px 12px;min-width:0}
+.views:not(.single) article+article {border-left:1px solid var(--line)}
+.views canvas {cursor:grab;height:clamp(230px,21vw,310px);flex:1 0 auto}
+.views canvas:active {cursor:grabbing}
+.shade {height:9px;border-radius:2px;margin:2px 0 4px}
+.colorScale {color:var(--muted);font-size:11px;gap:4px}
+.colorScale b {color:var(--ink)}
+.angles,.motion,.options,#faces {padding:10px 16px;border-top:1px solid var(--line)}
+.angles {gap:22px;background:var(--soft)}
+.motion {padding-bottom:6px}
+.options {border:0;gap:6px 14px;padding-top:5px;flex-wrap:wrap}
+.options .note {flex:1;min-width:150px}
+table {border-collapse:collapse;text-align:right;font-size:12px;width:100%}
+td,th {padding:3px 2px}
+th {font-size:11px;font-weight:600;color:var(--muted)}
+th:first-child,td:first-child {text-align:left}
+td {font-weight:550}
+#stats {font:14px/1.6 var(--sans)}
+details {margin:12px 0 22px;max-width:95ch}
+summary {cursor:pointer;font:600 14px var(--sans);color:var(--blue)}
+details p {margin-top:10px}
+@media(max-width:1190px) {
+  .layout {gap:10px;grid-template-columns:minmax(353px,41fr) minmax(490px,59fr)}
+  .layout .pad,.views article,.angles,.motion,.options,#faces,.toolbar,#scene .sectionHead {padding-inline:11px}
+  .sliders {flex-wrap:wrap;gap:6px}
+  .sliders label {flex-basis:100%}
+  #whole {height:138px}
+  #local {height:218px}
+  .angles,.toolbar {gap:10px}
+  .motion {gap:7px}
+  .colorScale b {display:block}
+  .motion button {padding-inline:7px}
+}
+@media(max-width:940px) {
+  .layout {grid-template-columns:1fr;grid-template-areas:"overview" "scene" "profile"}
+  .sliders label {flex-basis:40%}
+  .sliders {gap:18px}
+  .views canvas {height:266px}
+  .colorScale b {display:inline}
+  #whole {height:132px}
+  #local {height:255px}
+  .layout .pad {padding-block:10px}
+  .row {flex-wrap:wrap}
+}
+@media(max-width:650px) {
+  .actions,.actions label {flex:1;min-width:0}
+  .actions {gap:8px;flex-basis:100%}
+  #mode {font-size:13px}
+  .layout h3 {font-size:15px}
+  .layout h4 {font-size:13px}
+  .key {font-size:11px;gap:2px 8px}
+  .toolbar {flex-wrap:wrap;gap:8px}
+  .toolbar label {flex-basis:32%}
+  #play {min-width:62px;font-size:13px;padding:4px}
+  .toolbar output,.sliders output {float:none;display:block;margin:1px 0}
+  .angles {gap:10px}
+  .angles label {flex-basis:40%}
+  .views article {padding:11px 7px}
+  .colorScale {font-size:10px}
+  .colorScale b {display:block}
+  .views canvas {height:clamp(160px,44vw,260px)}
+  .views.single canvas {height:265px}
+  .motion .gain {flex-basis:100%;order:-1}
+  .motion label:first-child {flex:1}
+  .motion label:first-child select {width:100%;max-width:210px}
+  .motion button {margin-top:18px}
+  .sliders {gap:9px}
+  .sliders label {flex-basis:41%}
+  #region {max-width:58%}
+  .layout select,.layout button {font-size:12px;padding:5px}
+  .mapSwitch {gap:3px}
+  .mapSwitch button {font-size:11px;padding:4px 6px}
+  #faces {padding-inline:6px}
+  table,th {font-size:10px}
+  td,th {padding-inline:1px}
+  #thick,.axis {font-size:11px}
+  .options {justify-content:flex-start}
+  .options .note {flex-basis:100%}
+  #local {height:231px}
+}

@@ -8,19 +8,31 @@
 <meta name="description" content="Compare six growing dipole modes in RR Lyrae model 2742 to OGLE stars. Follow two simultaneous Blazhko modulations and their contributions to the light curve.">
 <title>Model 2742 · Blazhko modulation</title>
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <link rel="stylesheet" href="2742.css?v=3">
-<script src="2742.js?v=3" defer></script>
-<link rel="stylesheet" href="spectra.css">
+<script src="2742.js?v=4" defer></script>
+<link rel="stylesheet" href="spectra.css?v=2">
 <script defer src="spectra-data.js"></script>
 <script defer src="spectra.js"></script>
 </head>
 <body>
 <header>
   <div class="identity"><img src="mark.svg" alt="" width="38" height="38"><h1>Blazhko modulation</h1></div>
-  <nav aria-label="Sections"><a id="surfaceLink" href="index.html">← Surface viewer</a><a id="phaseLink" href="dipole.html">Dipole plots</a><a href="#spectra">Spectra</a><a href="#calibration">Amplitudes</a></nav>
+  <nav class="pages" aria-label="Site pages">
+    <a id="surfaceLink" href="index.html">Surface</a>
+    <a id="phaseLink" href="dipole.html">Dipole plots</a>
+    <a id="interiorLink" href="interior/index.html?mode=OGLE02456" target="_blank" rel="noopener" aria-label="Interior (opens in a new tab)">Interior ↗</a>
+    <span aria-current="page">Model 2742</span>
+  </nav>
   <label class="theme">Theme <select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 </header>
+<nav class="sections" aria-label="On this page">
+  <span>On this page</span>
+  <a href="#viewer">Comparison</a>
+  <a href="#spectra">Spectra</a>
+  <a href="#calibration">Amplitudes</a>
+  <a href="#photometry">Photometry</a>
+</nav>
 <main>
 <section id="viewer">
   <div class="intro">
@@ -102,7 +114,7 @@
   <p>We chose OGLE-02456 and OGLE-01078 by mean pulse shape and period. We fit the model dipole brightening with 8 harmonics for OGLE-02456 and 9 for OGLE-01078 before matching <i>A</i>₁. These orders gave the smallest errors on the observations we held out of the fits. The other examples show the original 100-harmonic response. The polar temperatures give the peak of the underlying response at the displayed scale.</p>
   <p class="caption">The six growing modes come from the linear Floquet analysis of a full-amplitude radial pulsation. The examples assume a pole-on view, uniform intensity and a blackbody spectrum through the Bessell <i>I</i> band. The radial pulsation uses 100 harmonics. The largest temperature amplitudes extend beyond the small perturbations assumed by linear theory. The calculation leaves saturation and mode selection open.</p>
 </section>
-<section><h2>Photometry and model</h2>
+<section id="photometry"><h2>Photometry and model</h2>
   <p>The left column shows Fourier reconstructions, with the indicated modulation components retained. The photometry alone does not identify their angular degrees.</p>
   <p class="caption"><a href="https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/blg/rrlyr/">OGLE Collection of Variable Stars</a> · Soszyński et al. <a href="https://arxiv.org/abs/1410.1542">2014</a>, <a href="https://arxiv.org/abs/2001.00025">2019</a> · <a href="https://svo2.cab.inta-csic.es/theory/fps/index.php?id=Generic/Bessell.I">SVO Filter Profile Service</a> · Bessell (1990)</p>
 </section>

@@ -29,11 +29,15 @@ function syncLinks() {
   if (+$('inc').value !== 60) options.set('i', $('inc').value);
   if ($('theme').value !== 'auto') options.set('theme', $('theme').value);
   const suffix = options.size ? '?' + options : '';
+  $('interiorLink').href = 'interior/index.html' + suffix;
   if ($('dipolePlots')) $('dipolePlots').href = 'dipole.html' + suffix;
   if ($('back')) $('back').href = 'index.html' + suffix;
   if ($('spectraLink')) $('spectraLink').href = 'index.html' + suffix + '#spectra';
   if ($('equations')) $('equations').href = 'index.html' + suffix + '#physics';
-  $('allModes').href = '2742.html' + (series[selectedStar].ng ? '?mode=' + selectedStar : '');
+  const modelOptions = new URLSearchParams();
+  if (series[selectedStar].ng) modelOptions.set('mode', selectedStar);
+  if (options.has('theme')) modelOptions.set('theme', options.get('theme'));
+  $('allModes').href = '2742.html' + (modelOptions.size ? '?' + modelOptions : '');
   if (location.protocol.startsWith('http') && location.search !== suffix)
     history.replaceState(null, '', location.pathname + suffix + location.hash);
 }

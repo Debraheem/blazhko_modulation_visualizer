@@ -3,24 +3,39 @@ const get = id => document.getElementById(id);
 const theme = get('theme');
 const dark = matchMedia('(prefers-color-scheme: dark)');
 const params = new URLSearchParams(location.search);
+const menu = get('mode');
+
+function syncLinks() {
+  const options = new URLSearchParams();
+  if (theme.value !== 'auto') options.set('theme', theme.value);
+  options.set('mode', menu.value);
+  get('interiorLink').href = 'interior/index.html?' + options;
+
+  options.delete('mode');
+  if (menu.value.startsWith('OGLE')) {
+    options.set('star', menu.value);
+    options.set('i', '0');
+  }
+  const suffix = options.size ? '?' + options : '';
+  get('surfaceLink').href = 'index.html' + suffix;
+  get('phaseLink').href = 'dipole.html' + suffix;
+}
 function applyTheme() {
+  syncLinks();
   document.documentElement.toggleAttribute('data-dark', theme.value === 'dark' || (theme.value === 'auto' && dark.matches));
 }
 if (['light', 'dark'].includes(params.get('theme'))) theme.value = params.get('theme');
 dark.addEventListener('change', applyTheme);
 theme.addEventListener('change', applyTheme);
 applyTheme();
-const menu = get('mode');
 const player = document.querySelector('video');
 const two = 'The dashed and dash-dotted curves separate the two contributions. Black gives their sum. The shorter modulation makes 2.99 turns per long model beat and 2.81 in the OGLE reconstruction.';
 function show() {
+  syncLinks();
   const key = menu.value;
   const cells = get(key).cells;
   const interactive = key.startsWith('OGLE');
   const base = (interactive ? 'figures/' : '2742/') + key;
-  const ref = interactive ? '?star=' + key + '&i=0' : '';
-  get('surfaceLink').href = 'index.html' + ref;
-  get('phaseLink').href = 'dipole.html' + ref;
   get('gif').hidden = !interactive;
   if (interactive) get('gif').href = base + '.gif';
   const play = !player.paused && !player.ended;
