@@ -6,7 +6,7 @@ Follow a growing dipole on the nonlinear radial pulsation of MESA model 2720. Ch
 
 ## Using the viewer
 
-- Under **Dipole alone**, choose temperature change or radius change. Both radius options show the same displacement, with a color scale in solar radii or percent of the cycle-mean radius (6.364 R☉). At colatitude ϑ the dipole adds ξᵣ cos ϑ to the radius of the radial pulsation at that instant. Violet marks inward displacement and teal marks outward displacement. Changing the motion magnification leaves these values unchanged.
+- Under **Dipole alone**, choose temperature change or radius change. Both radius options show the same displacement, with a color scale in solar radii or percent of the cycle-mean radius (6.364 R☉). At colatitude ϑ the dipole adds ξᵣ cos ϑ to the radius of the radial pulsation at that instant. Gold marks inward displacement and cyan marks outward displacement. Dark purple marks zero. Changing the motion magnification leaves these values unchanged.
 - Drag the viewing angle from one pole through the equator to the other pole. The disk-integrated dipole signal goes through zero at 90°.
 - Drag the time slider to pause. Step by one pulse to compare the surface at the same pulsation phase. The space bar toggles playback when the page has focus. The arrow keys step through a pulse.
 - Compare the brightening in millimagnitudes, then follow the maxima and minima over one modulation cycle. Drag either long light curve to set the modulation phase. Each series uses its own period.
@@ -33,6 +33,8 @@ Open [docs/index.html](docs/index.html) with its adjacent files in a browser. Gi
 - `viewer.js` evaluates the surface and photometry in the browser. The model uses 100 pulsation harmonics. Kepler exposures average 29.4 minutes. The photometry excludes the illustrative shading on the disks.
 
 The site uses local scripts, styles and images. There are no tracking scripts, forms, server-side calculations or keys. Visitors can download the plotted data. GitHub Pages serves the files according to [its publishing and HTTPS settings](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https).
+
+The left disk uses the Managua palette from [Fabio Crameri’s Scientific colour maps](https://doi.org/10.5281/zenodo.1243862). The palette’s MIT notice is included in [viewer.js](docs/viewer.js).
 
 ## Citation
 

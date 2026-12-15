@@ -59,10 +59,68 @@ function state(t,inc){
   return {phase,beat,A,B,C,S,R:f[1],T:f[2],temp:f[3]*A-f[4]*B,u:f[5]*A-f[6]*B,h:f[7]*A-f[8]*B,
           mean:p[0],dm:(p[1]*A-p[2]*B)*C};
 }
-// Temperature uses red to blue. Displacement uses violet to teal. Shading gives depth.
+// The meridional section and absolute temperature retain their original scales.
 const anomaly=[[153,39,24],[219,97,48],[249,188,125],[250,244,222],[144,198,219],[54,135,190],[21,75,147]];
 const kelvin=[[190,63,26],[240,130,64],[254,193,116],[252,241,207],[193,219,228],[113,169,205],[50,102,158]];
-const displacement=[[83,39,127],[132,86,174],[197,171,215],[246,245,238],[157,219,204],[38,166,146],[0,96,90]];
+/*
+ * Managua, Fabio Crameri, Scientific colour maps.
+ * https://doi.org/10.5281/zenodo.1243862
+ * The following MIT license applies only to the Managua palette.
+ * Copyright (c) 2026, Fabio Crameri
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this software and associated documentation files (the
+ * 'Software'), to deal in the Software without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Software, and to
+ * permit persons to whom the Software is furnished to do so, subject to
+ * the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+ */
+const managua=[
+  [255,207,103],[254,205,102],[253,203,102],[251,201,101],[250,199,100],[249,197,100],[248,195,99],[246,193,98],
+  [245,191,98],[244,189,97],[243,187,96],[241,185,96],[240,183,95],[239,181,94],[238,179,94],[236,177,93],
+  [235,176,93],[234,174,92],[233,172,91],[232,170,91],[230,168,90],[229,166,89],[228,164,89],[227,163,88],
+  [225,161,88],[224,159,87],[223,157,86],[222,156,86],[221,154,85],[219,152,85],[218,150,84],[217,149,84],
+  [216,147,83],[215,145,82],[213,144,82],[212,142,81],[211,140,81],[210,139,80],[209,137,80],[207,135,79],
+  [206,134,79],[205,132,78],[204,130,77],[203,129,77],[201,127,76],[200,126,76],[199,124,75],[198,123,75],
+  [197,121,74],[195,119,74],[194,118,73],[193,116,73],[192,115,72],[190,113,72],[189,112,71],[188,111,71],
+  [187,109,70],[185,108,70],[184,106,69],[183,105,69],[182,103,69],[180,102,68],[179,100,68],[178,99,67],
+  [177,98,67],[175,96,66],[174,95,66],[173,94,66],[171,92,65],[170,91,65],[168,89,64],[167,88,64],
+  [166,87,63],[164,85,63],[163,84,63],[161,83,62],[160,81,62],[158,80,62],[157,79,61],[156,77,61],
+  [154,76,61],[152,75,60],[151,73,60],[149,72,60],[148,71,59],[146,70,59],[145,68,59],[143,67,59],
+  [142,66,58],[140,65,58],[138,63,58],[137,62,58],[135,61,57],[134,60,57],[132,59,57],[130,58,57],
+  [129,57,57],[127,56,57],[126,55,57],[124,54,57],[122,53,57],[121,52,57],[119,51,57],[118,50,57],
+  [116,49,57],[115,48,57],[113,47,58],[112,47,58],[110,46,58],[109,45,58],[107,45,59],[106,44,59],
+  [105,43,60],[103,43,60],[102,42,61],[101,42,61],[99,42,62],[98,41,63],[97,41,63],[96,41,64],
+  [95,41,65],[94,41,66],[93,40,67],[92,40,67],[91,40,68],[90,40,70],[89,41,71],[88,41,72],
+  [87,41,73],[86,41,74],[85,42,76],[84,42,77],[84,42,78],[83,43,80],[82,43,81],[82,44,83],
+  [81,45,84],[81,45,86],[80,46,88],[80,47,89],[79,48,91],[79,49,93],[78,49,94],[78,50,96],
+  [78,51,98],[77,52,100],[77,53,102],[77,54,104],[77,55,106],[76,57,107],[76,58,109],[76,59,111],
+  [76,60,113],[76,61,115],[76,63,117],[76,64,119],[76,65,121],[76,67,123],[76,68,125],[76,69,127],
+  [76,71,129],[76,72,131],[76,74,133],[76,75,134],[77,76,136],[77,78,138],[77,79,140],[77,81,142],
+  [77,82,144],[78,84,145],[78,85,147],[78,87,149],[79,88,151],[79,90,152],[79,91,154],[80,93,156],
+  [80,94,157],[81,96,159],[81,97,161],[81,99,162],[82,100,164],[82,102,165],[83,103,167],[83,105,168],
+  [84,106,170],[84,108,171],[85,110,172],[85,111,174],[86,113,175],[86,114,177],[87,116,178],[87,117,179],
+  [88,119,181],[88,120,182],[89,122,183],[89,123,184],[90,125,186],[91,126,187],[91,128,188],[92,129,189],
+  [92,131,191],[93,133,192],[93,134,193],[94,136,194],[95,137,195],[95,139,197],[96,141,198],[96,142,199],
+  [97,144,200],[98,146,201],[98,147,203],[99,149,204],[100,151,205],[100,152,206],[101,154,207],[102,156,208],
+  [102,158,210],[103,159,211],[104,161,212],[104,163,213],[105,165,214],[105,166,215],[106,168,217],[107,170,218],
+  [107,172,219],[108,173,220],[109,175,221],[109,177,222],[110,179,223],[111,181,225],[111,182,226],[112,184,227],
+  [113,186,228],[114,188,229],[114,190,230],[115,192,231],[116,194,233],[116,196,234],[117,197,235],[118,199,236],
+  [118,201,237],[119,203,238],[120,205,240],[120,207,241],[121,209,242],[122,211,243],[122,213,244],[123,215,245],
+  [124,217,247],[124,219,248],[125,221,249],[126,223,250],[126,225,251],[127,227,253],[128,229,254],[129,231,255]
+];
 function palette(colors){
   let a=new Uint8ClampedArray(3*2049);
   for(let n=0;n<=2048;n++){
@@ -71,7 +129,7 @@ function palette(colors){
   }return a
 }
 const colors=[palette(anomaly),palette(kelvin)];
-const radiusColors=palette(displacement);
+const dipoleColors=palette(managua);
 // Draw into each visible canvas at its own pixel centers. WebKit can defer
 // drawImage from a reused canvas until a different disk has overwritten it.
 const diskSize=400;
@@ -82,7 +140,7 @@ function sphere(cx,cy,r,v,kind,gain,grid){
   const scale=26, x0=cx, y0=cy-scale*v.u*v.S*gain;
   const image=diskImages[kind], rgba=image.data;
   const showRadius=kind===0 && radiusMode;
-  const pal=showRadius ? radiusColors : colors[kind];
+  const pal=kind===0 ? dipoleColors : colors[kind];
   const base=kind ? (v.T-tMin)*2048/tRange : 1024;
   // The radial coefficient is in solar radii. The projection mu below is
   // cos(colatitude) on the visible hemisphere. Never apply the geometry gain.
@@ -205,11 +263,11 @@ function configureMap() {
   });
   const mean=D.meanRadius.toFixed(3)+' R☉';
   $('dipole').setAttribute('aria-label',radiusMode
-    ? 'Dipole radial displacement in '+(solar?'solar radii':'percent of the mean stellar radius')+'. Violet is inward and teal is outward.'
+    ? 'Dipole radial displacement in '+(solar?'solar radii':'percent of the mean stellar radius')+'. Gold is inward and cyan is outward.'
     : 'Dipole temperature perturbation relative to the radial background.');
   $('mapNote').textContent=radiusMode
-    ? 'On the left, violet marks inward displacement and teal marks outward displacement from the radial pulsation alone. The percentage uses the mean radius of '+mean+'. The middle disk and section retain their temperature colors.'
-    : 'The left disk holds the background at the mean radius of '+mean+'. Blue shows hotter regions and red shows cooler regions.';
+    ? 'On the left, gold marks inward displacement and cyan marks outward displacement relative to the radial pulsation alone. Dark purple marks zero. The percentage uses the mean radius of '+mean+'. The middle disk and section retain their temperature colors.'
+    : 'The left disk holds the background at the mean radius of '+mean+'. On the left, gold marks cooling, cyan marks heating and dark purple marks zero change. On the middle disk, blue marks higher temperatures and red marks lower temperatures.';
 }
 
 function disks(v) {
@@ -219,13 +277,13 @@ function disks(v) {
   if(radiusMode){
     const solar=$('field').value==='solar';
     label(260,410,solar?'Radial displacement (R☉)':'Radial displacement (% of mean radius)',23);
-    key(260,433,displacement,radiusLabels);
+    key(260,433,managua,radiusLabels);
     const length=signed(v.u,4)+' R☉';
     const percent=signed(100*v.u/D.meanRadius,3)+'%';
     $('polarValue').textContent='Positive pole  '+(solar?length+'  ('+percent+')':percent+'  ('+length+')');
   }else{
     label(260,410,'Dipole temperature change (%)',24);
-    key(260,433,anomaly,isV?['−12','−6','0','+6','+12']:['−5','−2.5','0','+2.5','+5']);
+    key(260,433,managua,isV?['−12','−6','0','+6','+12']:['−5','−2.5','0','+2.5','+5']);
     $('polarValue').textContent='Positive pole  '+signed(100*v.temp,2)+'%';
   }
   prepare('star',520,492);
