@@ -89,7 +89,7 @@ function sphere(cx,cy,r,v,kind,gain,grid){
   const polarFraction=showRadius ? v.u/radiusSpan : v.temp/temperatureSpan;
   const amp=kind ? v.T*v.temp*2048/tRange : polarFraction*1024;
   const left=cx-diskSize/2, top=cy-diskSize/2;
-  // Outside the current limb, transparent pixels reveal the page background.
+  // Clear the old limb, then composite the current disk over the theme color.
   rgba.fill(0);
   for(let j=0;j<diskSize;j++){
     const y=(y0-top-j-.5)/r;
@@ -112,6 +112,11 @@ function sphere(cx,cy,r,v,kind,gain,grid){
     }
   }
   c.putImageData(image,left,top);
+  c.save();
+  c.globalCompositeOperation='destination-over';
+  c.fillStyle=paper;
+  c.fillRect(left,top,diskSize,diskSize);
+  c.restore();
   c.save();c.beginPath();c.arc(x0,y0,r,0,tau);c.clip();
   // A translated sphere is the l=1 outline to first order. Move the
   // material grid tangentially by (xi_h - xi_r) relative to that sphere.
@@ -532,6 +537,7 @@ for(const key of starKeys)$(key).onclick=()=>choose(key);
 $('field').onchange=()=>{configureMap();paint()};
 $('theme').onchange=setTheme;
 systemDark.addEventListener('change',setTheme);
+window.addEventListener('pageshow', event => { if (event.persisted) setTheme(); });
 $('envelope').onchange=()=>{plotCache.clear();paint()};
 for (const id of ['observed','modeled']){
   const el=$(id);

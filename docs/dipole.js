@@ -106,8 +106,10 @@ function draw() {
       can.width = Math.round(w * dpr);
       can.height = Math.round(h * dpr);
     }
+    c.resetTransform();
+    c.fillStyle = css('paper');
+    c.fillRect(0, 0, can.width, can.height);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    c.clearRect(0, 0, w, h);
     let L = w < 600 ? 48 : 62, R = w - 15, T = 8, H = h - (i === 3 ? 24 : 9), [lim, dy] = ranges[i];
     let X = t => L + (R - L) * (t - lo) / (hi - lo), Y = y => T + (H - T) * (.5 - .5 * y / lim), color = css(i === 1 || i === 2 ? 'rust' : 'blue');
     can.bounds = [L, R];
@@ -238,6 +240,7 @@ function setTheme() {
 }
 window.addEventListener('resize', draw);
 dark.addEventListener('change', setTheme);
+window.addEventListener('pageshow', event => { if (event.persisted) setTheme(); });
 $('theme').onchange = setTheme;
 $('reset').onclick = () => {
   $('speed').value = '1';

@@ -3,6 +3,11 @@
 // Each page keeps its own snapshot within this browser tab. A direct link still
 // starts from its URL, even when the same model was visited earlier.
 const viewSession = (() => {
+  // Set the backdrop before the larger model scripts finish loading.
+  const requested = new URLSearchParams(location.search).get('theme');
+  document.documentElement.toggleAttribute('data-dark', requested === 'dark' ||
+    (requested !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches));
+
   const prefix = 'blazhko.v1.';
   const key = prefix + document.currentScript.dataset.view;
   const destination = prefix + 'destination';

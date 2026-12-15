@@ -10,13 +10,20 @@ function syncLinks() {
   if (theme.value !== 'auto') options.set('theme', theme.value);
   options.set('mode', menu.value);
   get('interiorLink').href = 'interior/index.html?' + options;
+  if (location.protocol.startsWith('http')) {
+    const url = new URL(location.href);
+    url.searchParams.set('mode', menu.value);
+    if (theme.value === 'auto') url.searchParams.delete('theme');
+    else url.searchParams.set('theme', theme.value);
+    if (url.href !== location.href) history.replaceState(null, '', url);
+  }
 
   options.delete('mode');
   if (menu.value.startsWith('OGLE')) {
     options.set('star', menu.value);
     options.set('i', '0');
   }
-  const suffix = options.size ? '?' + options : '';
+  const suffix = options.toString() ? '?' + options : '';
   get('surfaceLink').href = 'index.html' + suffix;
   get('phaseLink').href = 'dipole.html' + suffix;
 }
@@ -33,11 +40,6 @@ const two = 'The dashed and dash-dotted curves separate the two contributions. B
 function show() {
   syncLinks();
   const key = menu.value;
-  if (location.protocol.startsWith('http')) {
-    const url = new URL(location.href);
-    url.searchParams.set('mode', key);
-    history.replaceState(null, '', url);
-  }
   const cells = get(key).cells;
   const interactive = key.startsWith('OGLE');
   const base = (interactive ? 'figures/' : '2742/') + key;

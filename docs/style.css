@@ -9,6 +9,8 @@
   --paper:#10171f; --ink:#eff4fa; --muted:#b6c7d6; --line:#475969; --soft:#17232e;
   --blue:#83c9f8; --rust:#ffab7d; --fill:#324c61; --deep:#94d3fe; --button:#10212c;
 }
+/* The page and the composited canvas layers share an opaque backdrop. */
+:root,canvas {background-color:var(--paper)}
 * {box-sizing:border-box}
 body {margin:0 auto;padding:0 clamp(14px,3.4vw,54px);max-width:1430px;background:var(--paper);color:var(--ink);font:18px/1.45 "Times New Roman",Times,serif;font-variant-numeric:tabular-nums}
 header,nav,.identity,.choose,.intro,.playback,.clock,.adjust,.angle,label,.phases,.pair,.topline,figcaption,footer,.switch,.legend {display:flex;align-items:center;gap:12px}

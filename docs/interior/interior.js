@@ -7,7 +7,7 @@ const params = new URLSearchParams(location.search);
 const systemDark = matchMedia('(prefers-color-scheme: dark)');
 const modeForStar = { V783: 221, ZCVn: 221, OGLE02456: 197, OGLE01078: 198 };
 const sourceStar = params.get('star') || params.get('mode');
-const startingOrder = Object.hasOwn(modeForStar, sourceStar) ? modeForStar[sourceStar] :
+const startingOrder = Object.prototype.hasOwnProperty.call(modeForStar, sourceStar) ? modeForStar[sourceStar] :
   params.get('mode') === 'double' ? 194 : Number(params.get('mode')?.replace(/^g/, ''));
 const ink = {};
 const pi = Math.PI, deg = pi / 180;
@@ -548,15 +548,19 @@ function paint(key, g, sc) {
     data[j + 3] = 255;
   }
   ctx.putImageData(image, 0, 0);
+  // Keep the guide behind the shell, then cover all remaining transparent
+  // pixels. Mobile canvas layers may be composited separately from the page.
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-over';
   if ($('ghost').checked) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-over';
     ctx.setLineDash([3.8 * sc, 3 * sc]);
     ctx.lineWidth = sc * 1.15;
     ctx.strokeStyle = ink.guide;
     ctx.stroke(g.outline);
-    ctx.restore();
   }
+  ctx.fillStyle = ink.paper;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
 }
 
 function drawShell(z) {
@@ -585,8 +589,10 @@ function axes(id, i0, i1) {
     cv.height = Math.round(h * sc);
   }
   const c = cv.getContext('2d'), L = w < 400 ? 46 : 50, R = w - 12, left = grid.m[i0], right = grid.m[i1], range = right - left;
+  c.resetTransform();
+  c.fillStyle = ink.paper;
+  c.fillRect(0, 0, cv.width, cv.height);
   c.setTransform(sc, 0, 0, sc, 0, 0);
-  c.clearRect(0, 0, w, h);
   const X = m => L + (m - left) / range * (R - L), mass = x => left + range * clamp((x - L) / (R - L), 0, 1);
   function line(x, y, x1, y1, color, width = .8) {
     c.strokeStyle = color;
@@ -953,6 +959,7 @@ if (Array.from($('mode').options).some(o => Number(o.value) === startingOrder))
   $('mode').value = String(startingOrder);
 $('theme').onchange = setTheme;
 systemDark.addEventListener('change', setTheme);
+window.addEventListener('pageshow', event => { if (event.persisted) setTheme(); });
 window.addEventListener('hashchange', openGuide);
 document.querySelector('a[href="#guide"]').addEventListener('click', () => { $('guide').open = true; });
 document.addEventListener('visibilitychange', () => { past = performance.now(); });

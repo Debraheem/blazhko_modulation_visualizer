@@ -29,7 +29,7 @@ function syncLinks() {
   if (selectedStar !== 'V783') options.set('star', selectedStar);
   if (+$('inc').value !== 60) options.set('i', $('inc').value);
   if ($('theme').value !== 'auto') options.set('theme', $('theme').value);
-  const suffix = options.size ? '?' + options : '';
+  const suffix = options.toString() ? '?' + options : '';
   $('interiorLink').href = 'interior/index.html' + suffix;
   if ($('dipolePlots')) $('dipolePlots').href = 'dipole.html' + suffix;
   if ($('back')) $('back').href = 'index.html' + suffix;
@@ -38,7 +38,7 @@ function syncLinks() {
   const modelOptions = new URLSearchParams();
   if (series[selectedStar].ng) modelOptions.set('mode', selectedStar);
   if (options.has('theme')) modelOptions.set('theme', options.get('theme'));
-  $('allModes').href = '2742.html' + (modelOptions.size ? '?' + modelOptions : '');
+  $('allModes').href = '2742.html' + (modelOptions.toString() ? '?' + modelOptions : '');
   if (location.protocol.startsWith('http') && location.search !== suffix)
     history.replaceState(null, '', location.pathname + suffix + location.hash);
 }
