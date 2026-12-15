@@ -471,6 +471,7 @@ function choose(key) {
   $('pulseTitle').textContent=isV?'V-band light curve':'Kepler light curve';
   for (const el of document.querySelectorAll('.ref')) el.textContent=name;
   $('days').max=D.beat;
+  updateDipoleLink();
   $('scale').textContent=(100*D.amplitude).toFixed(2)+'%';
   $('factor').textContent='Dipole displacement ×'+(isV?15:40);
   $('comparison').textContent=name+' pulsates every '+D.obsPeriod.toFixed(5)+' d and the model every '+D.period.toFixed(5)+' d. We scale the pole-on model to the '+D.target.toFixed(2)+' mmag semiamplitude of the variation of maximum light in '+name+'. The upper curve is a Fourier reconstruction. Changing the inclination affects only the model.';
@@ -484,7 +485,18 @@ function choose(key) {
   plotCache.clear();
   paint();
 }
+// Keep the selected amplitude, inclination and theme when opening the phase plots.
+function updateDipoleLink(){
+  const link=$('dipolePlots');
+  if(!link)return;
+  const options=new URLSearchParams();
+  if(isV)options.set('star','ZCVn');
+  if(+$('inc').value!==60)options.set('i',$('inc').value);
+  if($('theme').value!=='auto')options.set('theme',$('theme').value);
+  link.href='dipole.html'+(options.size?'?'+options:'');
+}
 function setTheme(){
+  updateDipoleLink();
   const mode=$('theme').value;
   document.documentElement.toggleAttribute('data-dark',mode==='dark'||(mode==='auto'&&systemDark.matches));
   const css=getComputedStyle(document.documentElement);
@@ -515,8 +527,9 @@ $('go').onclick=()=>play(!active);
 $('reset').onclick=()=>{day=0;paint();play(true)};
 $('prev').onclick=()=>seek(day-D.period<0?day+floor((D.beat-day)/D.period)*D.period:day-D.period);
 $('next').onclick=()=>seek(day+D.period>D.beat?day-floor(day/D.period)*D.period:day+D.period);
-for(const [id,i] of [['pole',0],['edge',90],['far',180]])$(id).onclick=()=>{$('inc').value=i;paint()};
-for(const id of ['inc','gain','mesh'])$(id).oninput=paint;
+for(const [id,i] of [['pole',0],['edge',90],['far',180]])$(id).onclick=()=>{$('inc').value=i;updateDipoleLink();paint()};
+for(const id of ['gain','mesh'])$(id).oninput=paint;
+$('inc').oninput=()=>{updateDipoleLink();paint()};
 for(const key of ['V783','ZCVn'])$(key).onclick=()=>choose(key);
 $('field').onchange=()=>{configureMap();paint()};
 $('theme').onchange=setTheme;

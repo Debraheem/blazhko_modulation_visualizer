@@ -14,6 +14,14 @@ The viewer opens at 60° so both hemispheres are visible. The left disk shows th
 - Compare the brightening in millimagnitudes, then follow the maxima and minima over one modulation cycle. Drag either long light curve to set the modulation phase. Each series uses its own period.
 - The three original GIFs play independently of the interactive model. They show the pole-on calibration. Downloads retain the original colors. The page follows the system theme and offers light and dark modes.
 
+## [Dipole plots](https://debraheem.github.io/blazhko_modulation_visualizer/dipole.html)
+
+Play advances the Blazhko phase with one complete pulsation on the horizontal axis. Drag across any panel to read all four quantities. The plots open at the strongest positive polar temperature perturbation. The close view covers 80 minutes before through 40 minutes after maximum light. Small dots mark the original surface samples.
+
+On the V783 Cyg scale the polar temperature rises 4.61% above the radial solution 20.36 minutes before mean maximum light. It drops to 1.06% at maximum light. The peak spans 27.67 minutes at half height. At the temperature peak, the pole has moved outward by 0.0200% of the mean radius.
+
+The [downloads](https://debraheem.github.io/blazhko_modulation_visualizer/dipole.html#downloads) include MP4, GIF, PDF and CSV files for both amplitude choices. The CSV files give one row per surface sample at each of 40 evenly spaced Blazhko phases and the phase of the temperature peak. The radial displacement is positive outward at the positive pole. Horizontal displacement is positive toward that pole at the equator. Brightening is positive for an increase in light. Only this last quantity depends on viewing angle. The downloads use 60°.
+
 ## What the model calculates
 
 The surface motion and temperature perturbation come from the growing dipole in a full-star Floquet calculation on radial cycle 489. The coupled static GYRE modes have orders (0, 221) and (1, 202). The radial period is 0.677151 d. The dipole phase advances by 16.342° per radial period and the beat takes 14.916875 d. We set the dipole amplitude by matching the variation of maximum light in a pole-on view. The linear calculation does not predict saturation.

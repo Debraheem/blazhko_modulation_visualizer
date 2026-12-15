@@ -169,3 +169,13 @@ footer {flex-wrap:wrap;border-top:1px solid var(--ink);padding:21px 0 32px}
   .adjust {padding-block:10px}
 }
 @media (max-height:500px){.playback {position:static}}
+
+@media (max-width:1000px){
+  nav {gap:11px;margin-inline:0}
+  nav a {white-space:nowrap}
+}
+@media (max-width:800px){
+  header {flex-wrap:wrap}
+  nav {order:3;flex:1 1 100%;justify-content:space-between;flex-wrap:wrap;row-gap:7px}
+}
+@media (max-width:420px){nav {font-size:13px;column-gap:7px}}

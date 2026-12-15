@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Measure the dipole temperature, surface displacements and brightening of RR Lyrae model 2720 at any pulsation and Blazhko phase.">
+<title>Dipole plots · Blazhko modulation</title>
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=5">
+<script defer src="series.js"></script>
+<script defer src="dipole.js?v=1"></script>
+<link rel="stylesheet" href="dipole.css?v=1">
+</head>
+<body>
+<header>
+  <div class="identity"><img src="mark.svg" alt="" width="38" height="38"><h1>Blazhko modulation</h1></div>
+  <nav aria-label="Sections"><a href="index.html">← Surface viewer</a><a href="#downloads">Downloads</a><a href="index.html#physics">Equations</a></nav>
+  <label class="theme">Theme <select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+</header>
+<main>
+<noscript>Use the downloads below for the animations and the plotted values. The interactive plot needs JavaScript.</noscript>
+<section id="viewer">
+  <div class="intro">
+    <div><h2>The dipole through one Blazhko cycle</h2>
+    <p>Model 2720, cycle 489 &nbsp; · &nbsp; <i>P</i>₀ = 0.677151 d &nbsp; · &nbsp; <i>P</i><sub>beat</sub> = 14.917 d &nbsp; · &nbsp; ⟨<i>R</i>⟩ = 6.364 R☉</p></div>
+    <div class="choose"><span>Amplitude</span><div class="switch" role="group" aria-label="Amplitude calibration">
+      <button id="V783" aria-pressed="true">V783 Cyg</button><button id="ZCVn" aria-pressed="false">Z CVn</button></div></div>
+  </div>
+  <div class="controls">
+    <div class="control">
+      <label for="b">Blazhko phase <output id="bv" for="b"></output></label>
+      <input type="range" min="0" max="1" step=".0001" id="b">
+      <div class="tools"><button id="play" class="primary">Play</button><button id="peak">Temperature peak</button></div>
+    </div>
+    <div class="control">
+      <label for="x">Pulsation phase <output id="xv" for="x"></output></label>
+      <input type="range" min="-.2" max=".8" step=".00001" id="x">
+      <div class="tools"><output id="minutes" for="x"></output>
+        <select id="view" aria-label="Time range"><option value="wide">Full pulsation</option><option value="zoom">−80 to +40 min</option></select>
+      </div>
+    </div>
+  </div>
+  <figure><figcaption><h3>Polar temperature change (%)</h3><output id="t"></output></figcaption>
+    <canvas role="img" aria-label="Dipole temperature perturbation in percent"></canvas></figure>
+  <figure><figcaption><h3>Polar radial displacement (% of ⟨R⟩)</h3><output id="r"></output></figcaption>
+    <canvas role="img" aria-label="Radial displacement in percent of mean radius"></canvas></figure>
+  <figure><figcaption><h3>Horizontal displacement at equator (km)</h3><output id="h"></output></figcaption>
+    <canvas role="img" aria-label="Horizontal displacement in kilometres"></canvas></figure>
+  <figure><figcaption><h3><span id="band"></span> brightening (mmag)</h3>
+    <label class="inclination">Viewing angle <input type="range" min="0" max="180" step="0.1" value="60" id="inc"><output id="angle" for="inc">60.0°</output></label>
+    <output id="l"></output></figcaption>
+    <canvas role="img" aria-label="Dipole brightening in millimagnitudes"></canvas></figure>
+  <p id="xlabel"></p>
+  <p class="caption">Drag on any panel to read all four values at the same pulsation phase. Play advances the Blazhko phase. Gray spans the full range over one beat. The dashed line marks maximum light of the mean pulse.</p>
+  <p class="caption" id="peakNote"></p>
+</section>
+<section id="downloads">
+  <h2>Downloads</h2>
+  <p class="caption">Each animation covers one beat in 10 seconds. The right panels show the two hours around maximum light. The PDFs show five phases. The tables give all four quantities at the 748 distinct surface samples for 41 Blazhko phases.</p>
+  <table>
+    <thead><tr><th scope="col">Amplitude</th><th scope="col">Animation</th><th scope="col">Snapshots</th><th scope="col">Values</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">V783 Cyg</th><td><a href="dipole/V783.mp4" download>MP4</a> &nbsp; <a href="dipole/V783.gif" download>GIF</a></td>
+        <td><a href="dipole/V783_phases.pdf" download>PDF</a></td><td><a href="dipole/V783_values.csv" download>CSV</a></td></tr>
+      <tr><th scope="row">Z CVn</th><td><a href="dipole/ZCVn.mp4" download>MP4</a> &nbsp; <a href="dipole/ZCVn.gif" download>GIF</a></td>
+        <td><a href="dipole/ZCVn_phases.pdf" download>PDF</a></td><td><a href="dipole/ZCVn_values.csv" download>CSV</a></td></tr>
+    </tbody>
+  </table>
+  <p class="caption">Both amplitude choices scale the same growing dipole to match the observed modulation of maximum light in a pole-on view. The downloads use a viewing angle of 60°. Only the brightening depends on that angle. The light curves use 100 pulsation harmonics. Kepler exposures average over 29.4 minutes.</p>
+</section>
+</main>
+<footer><span>© 2026 Ebraheem Farag. Please <a href="https://github.com/Debraheem/blazhko_modulation_visualizer#citation">cite this viewer</a> if you use its figures or results.</span><a href="https://github.com/Debraheem/blazhko_modulation_visualizer">Source on GitHub</a><a href="#viewer">Back to the plots ↑</a></footer>
+</body>
+</html>
