@@ -12,12 +12,12 @@
 <link rel="stylesheet" href="style.css?v=9">
 <link rel="stylesheet" href="spectra.css?v=2">
 <script defer src="playback.js?v=2" data-view="surface"></script>
-<script defer src="series.js"></script>
-<script defer src="ogle.js"></script>
+<script defer src="series.js?v=2"></script>
+<script defer src="ogle.js?v=2"></script>
 <script defer src="stars.js?v=5"></script>
 <script defer src="managua.js"></script>
-<script defer src="viewer.js?v=9"></script>
-<script defer src="spectra-data.js"></script>
+<script defer src="viewer.js?v=10"></script>
+<script defer src="spectra-data.js?v=2"></script>
 <script defer src="spectra.js?v=1"></script>
 </head>
 <body>
@@ -155,19 +155,19 @@
   <p id="sideResult" aria-live="polite"></p>
   <p>A single dipole produces unequal side peaks without rotation. As the dipole drifts in phase relative to the radial pulsation, it changes both the amplitude and the phase of the fundamental in the light curve. To first order, either change alone gives equal power on both sides. Their relative phase determines where the two contributions add and where they partly cancel. We scale the dipole to the observed modulation of maximum light. The calculated light curve then gives both peak powers without fitting either one.</p>
   <div class="spectraNotes">
-    <p class="caption">The model spectra use the revised GYRE calculation at 0° (pole-on). The animations and light curves use the earlier calculation. <a href="#powerFormula">How we calculate power</a></p>
-    <span class="downloads"><a href="spectra.pdf" download>Six stars (PDF)</a><a href="spectra.csv" download>All powers (CSV)</a></span>
+    <p class="caption">The spectra show the model pole-on (0°). Choose 0° in the surface viewer to compare the light curves at the same inclination. <a href="#powerFormula">How we calculate power</a></p>
+    <span class="downloads"><a href="spectra.pdf?v=2" download>Six stars (PDF)</a><a href="spectra.csv?v=2" download>All powers (CSV)</a></span>
   </div>
 </section>
 <section id="figures">
   <h2>Modulation at fixed pulsation phase</h2>
   <p class="caption">Figures 4 and 5 use model 2720 with the same ℓ = 1 dipole, (<i>n</i><sub>p</sub>, <i>n</i><sub>g</sub>) = (0, 221), scaled separately to each star. The gray bands show the range over one beat. Each 3.6 s loop uses a pole-on view.</p>
   <div class="grid">
-    <figure><figcaption><h3>Figure 4 · V783 Cyg</h3><a href="figures/V783.gif" download>Download GIF</a></figcaption>
-      <button class="movie" data-file="V783" aria-label="Play Figure 4"><img loading="lazy" width="1123" height="801" src="figures/V783.png" alt="V783 Cyg and model 2720 in the Kepler band, with brightening in millimagnitudes."><span>▶ Play</span></button>
+    <figure><figcaption><h3>Figure 4 · V783 Cyg</h3><a href="figures/V783.gif?v=2" download>Download GIF</a></figcaption>
+      <button class="movie" data-file="V783" aria-label="Play Figure 4"><img loading="lazy" width="1123" height="801" src="figures/V783.png?v=2" alt="V783 Cyg and model 2720 in the Kepler band, with brightening in millimagnitudes."><span>▶ Play</span></button>
     </figure>
-    <figure><figcaption><h3>Figure 5 · Z CVn</h3><a href="figures/ZCVn.gif" download>Download GIF</a></figcaption>
-      <button class="movie" data-file="ZCVn" aria-label="Play Figure 5"><img loading="lazy" width="1123" height="801" src="figures/ZCVn.png" alt="Z CVn and model 2720 in the V band, with brightening in millimagnitudes."><span>▶ Play</span></button>
+    <figure><figcaption><h3>Figure 5 · Z CVn</h3><a href="figures/ZCVn.gif?v=2" download>Download GIF</a></figcaption>
+      <button class="movie" data-file="ZCVn" aria-label="Play Figure 5"><img loading="lazy" width="1123" height="801" src="figures/ZCVn.png?v=2" alt="Z CVn and model 2720 in the V band, with brightening in millimagnitudes."><span>▶ Play</span></button>
     </figure>
   </div>
   <h3 class="ogleTitle">Model 2742 in the OGLE <i>I</i> band</h3>
@@ -175,22 +175,22 @@
   <div class="grid ogleMovies">
     <figure id="gif-OGLE02456">
       <figcaption><h3>OGLE-02456 · (<i>n</i><sub>p</sub>, <i>n</i><sub>g</sub>) = (0, 197)</h3>
-        <span class="downloads"><a href="figures/OGLE02456.gif" download>GIF</a><a href="figures/OGLE02456.mp4" download>MP4</a><a href="figures/OGLE02456.pdf">PDF</a></span>
+        <span class="downloads"><a href="figures/OGLE02456.gif?v=2" download>GIF</a><a href="figures/OGLE02456.mp4?v=2" download>MP4</a><a href="figures/OGLE02456.pdf?v=2">PDF</a></span>
       </figcaption>
-      <button class="movie" data-file="OGLE02456" aria-label="Play OGLE-02456"><img loading="lazy" width="1400" height="924" src="figures/OGLE02456.png" alt="OGLE-BLG-RRLYR-02456 and the dipole with gravity order 197 in model 2742."><span>▶ Play</span></button>
-      <p class="caption">The model beats in 37.34 d. The modulation of OGLE-BLG-RRLYR-02456 takes 37.48 d. We scale the dipole to the 21.75 mmag first Fourier semiamplitude of maximum light. <a href="?star=OGLE02456&amp;i=0#viewer">View pole-on</a></p>
+      <button class="movie" data-file="OGLE02456" aria-label="Play OGLE-02456"><img loading="lazy" width="1400" height="924" src="figures/OGLE02456.png?v=2" alt="OGLE-BLG-RRLYR-02456 and the dipole with gravity order 197 in model 2742."><span>▶ Play</span></button>
+      <p class="caption">The model beats in 37.35 d. The modulation of OGLE-BLG-RRLYR-02456 takes 37.48 d. We scale the dipole to the 21.75 mmag first Fourier semiamplitude of maximum light. <a href="?star=OGLE02456&amp;i=0#viewer">View pole-on</a></p>
     </figure>
     <figure id="gif-OGLE01078">
       <figcaption><h3>OGLE-01078 · (<i>n</i><sub>p</sub>, <i>n</i><sub>g</sub>) = (0, 198)</h3>
-        <span class="downloads"><a href="figures/OGLE01078.gif" download>GIF</a><a href="figures/OGLE01078.mp4" download>MP4</a><a href="figures/OGLE01078.pdf">PDF</a></span>
+        <span class="downloads"><a href="figures/OGLE01078.gif?v=2" download>GIF</a><a href="figures/OGLE01078.mp4?v=2" download>MP4</a><a href="figures/OGLE01078.pdf?v=2">PDF</a></span>
       </figcaption>
-      <button class="movie" data-file="OGLE01078" aria-label="Play OGLE-01078"><img loading="lazy" width="1400" height="924" src="figures/OGLE01078.png" alt="OGLE-BLG-RRLYR-01078 and the dipole with gravity order 198 in model 2742."><span>▶ Play</span></button>
-      <p class="caption">The model beats in 28.90 d. The modulation of OGLE-BLG-RRLYR-01078 takes 27.70 d. We scale the dipole to the 71.62 mmag first Fourier semiamplitude of maximum light. <a href="?star=OGLE01078&amp;i=0#viewer">View pole-on</a></p>
+      <button class="movie" data-file="OGLE01078" aria-label="Play OGLE-01078"><img loading="lazy" width="1400" height="924" src="figures/OGLE01078.png?v=2" alt="OGLE-BLG-RRLYR-01078 and the dipole with gravity order 198 in model 2742."><span>▶ Play</span></button>
+      <p class="caption">The model beats in 28.91 d. The modulation of OGLE-BLG-RRLYR-01078 takes 27.70 d. We scale the dipole to the 71.62 mmag first Fourier semiamplitude of maximum light. <a href="?star=OGLE01078&amp;i=0#viewer">View pole-on</a></p>
     </figure>
   </div>
-  <figure class="overlay"><figcaption><h3>Figure 6 · V783 Cyg and V355 Lyr</h3><a href="figures/overlay.gif" download>Download GIF</a></figcaption>
-    <button class="movie" data-file="overlay" aria-label="Play Figure 6"><img loading="lazy" width="1131" height="1025" src="figures/overlay.png" alt="Mean Kepler pulses and signed brightening of V783 Cyg and the secondary modulation of V355 Lyr, compared with the model."><span>▶ Play</span></button>
-    <p class="caption">The gray band marks phases 0.30–0.50. Near phase 0.40 the model gives a second peak in the modulation. At the V783 Cyg scale the semiamplitude there is 41.05 mmag in the model and 2.02 mmag in the Kepler reconstruction.</p>
+  <figure class="overlay"><figcaption><h3>Figure 6 · V783 Cyg and V355 Lyr</h3><a href="figures/overlay.gif?v=2" download>Download GIF</a></figcaption>
+    <button class="movie" data-file="overlay" aria-label="Play Figure 6"><img loading="lazy" width="1131" height="1025" src="figures/overlay.png?v=2" alt="Mean Kepler pulses and signed brightening of V783 Cyg and the secondary modulation of V355 Lyr, compared with the model."><span>▶ Play</span></button>
+    <p class="caption">The gray band marks phases 0.30–0.50. The model has a second modulation peak within this interval. At pulsation phase 0.40 the semiamplitude is 41.23 mmag for model 2720 scaled to V783 Cyg and 2.02 mmag for the Kepler reconstruction.</p>
   </figure>
 </section>
 <section id="physics">

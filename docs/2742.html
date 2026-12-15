@@ -12,9 +12,9 @@
 <link rel="stylesheet" href="style.css?v=9">
 <link rel="stylesheet" href="2742.css?v=4">
 <script defer src="playback.js?v=2" data-view="model"></script>
-<script src="2742.js?v=7" defer></script>
 <link rel="stylesheet" href="spectra.css?v=2">
-<script defer src="spectra-data.js"></script>
+<script defer src="spectra-data.js?v=2"></script>
+<script defer src="2742.js?v=8"></script>
 <script defer src="spectra.js?v=1"></script>
 </head>
 <body>
@@ -40,19 +40,19 @@
   <div class="intro">
     <div><h2>One dipole or two?</h2><p>Model 2742, cycle 317 &nbsp; · &nbsp; <i>P</i>₀ = 0.623420 d &nbsp; · &nbsp; OGLE <i>I</i> band</p></div>
     <label class="choose">Comparison <select id="mode">
-<option value="OGLE02456">OGLE-02456 · (0, 197) · 37.34 d</option>
-<option value="OGLE01078">OGLE-01078 · (0, 198) · 28.90 d</option>
-<option value="double">OGLE-14592 · Double · 262.51 + 87.72 d</option>
-<option value="g194">OGLE-23113 · (0, 194) · 262.51 d</option>
-<option value="g195">OGLE-14592 · (0, 195) · 87.72 d</option>
-<option value="g196">OGLE-11088 · (0, 196) · 52.38 d</option>
-<option value="g197">OGLE-30575 · (0, 197) · 37.34 d</option>
-<option value="g198">OGLE-08507 · (0, 198) · 28.90 d</option>
+<option value="OGLE02456">OGLE-02456 · (0, 197) · 37.35 d</option>
+<option value="OGLE01078">OGLE-01078 · (0, 198) · 28.91 d</option>
+<option value="double">OGLE-14592 · Double · 262.48 + 87.74 d</option>
+<option value="g194">OGLE-23113 · (0, 194) · 262.48 d</option>
+<option value="g195">OGLE-14592 · (0, 195) · 87.74 d</option>
+<option value="g196">OGLE-11088 · (0, 196) · 52.39 d</option>
+<option value="g197">OGLE-30575 · (0, 197) · 37.35 d</option>
+<option value="g198">OGLE-08507 · (0, 198) · 28.91 d</option>
 <option value="g199">OGLE-11710 · (0, 199) · 23.55 d</option>
 </select></label>
   </div>
   <figure>
-    <video width="1400" height="924" controls muted playsinline preload="metadata" poster="figures/OGLE02456.png" src="figures/OGLE02456.mp4" aria-label="OGLE and model light curves, pulse shapes and brightening at the same elapsed time"></video>
+    <video width="1400" height="924" controls muted playsinline preload="metadata" poster="figures/OGLE02456.png?v=2" src="figures/OGLE02456.mp4?v=2" aria-label="OGLE and model light curves, pulse shapes and brightening at the same elapsed time"></video>
     <div class="transport" hidden>
       <button type="button" class="primary" id="play">Play</button>
       <input id="scrub" aria-label="Elapsed days" type="range" min="0" max="1" value="0" step=".0001">
@@ -62,7 +62,7 @@
       <button type="button" id="expand">Full screen</button>
     </div>
     <figcaption><span id="detail" aria-live="polite">OGLE-BLG-RRLYR-02456 · (0, 197)</span>
-      <span class="links"><a id="gif" download href="figures/OGLE02456.gif">Save GIF</a><a href="figures/OGLE02456.mp4" id="movie" download>Save MP4</a><a href="figures/OGLE02456.pdf" id="still">Still PDF</a></span>
+      <span class="links"><a id="gif" download href="figures/OGLE02456.gif?v=2">Save GIF</a><a href="figures/OGLE02456.mp4?v=2" id="movie" download>Save MP4</a><a href="figures/OGLE02456.pdf?v=2" id="still">Still PDF</a></span>
     </figcaption>
   </figure>
   <p class="caption">Read down either column. The black curves follow maximum and minimum light. The middle row compares one pulse with its mean shape. The bottom row gives the difference in millimagnitudes. Positive values mean brighter. The animation advances both columns by the same number of days.</p>
@@ -96,26 +96,26 @@
   <p id="sideResult" aria-live="polite"></p>
   <p>A single dipole produces unequal side peaks without rotation. As the dipole drifts in phase relative to the radial pulsation, it changes both the amplitude and the phase of the fundamental in the light curve. To first order, either change alone gives equal power on both sides. Their relative phase determines where the two contributions add and where they partly cancel. We scale each dipole to the modulation of maximum light. For the double modulation we fit both amplitudes together and show one pair of peaks at a time.</p>
   <div class="spectraNotes">
-    <p class="caption">The spectra use the revised GYRE calculation viewed pole-on. The movies and table below use the earlier model results. Available harmonics extend to the order fitted for each star, up to seven.</p>
-    <span class="downloads"><a href="spectra-2742.csv" download>Model 2742 and OGLE powers (CSV)</a></span>
+    <p class="caption">The spectra and movies show the same pole-on view. Available harmonics extend to the order fitted for each star, up to seven.</p>
+    <span class="downloads"><a href="spectra-2742.csv?v=2" download>Model 2742 and OGLE powers (CSV)</a></span>
   </div>
 </section>
 <section id="calibration"><h2>What sets the amplitude?</h2>
   <p>We find the brightest point of the pulse at each modulation phase. We then fit a sinusoid to the variation of maximum light. The semiamplitude of that sinusoid, <i>A</i>₁, sets the dipole scale in a pole-on view. We keep the radial pulsation unchanged. For the double we fit both components together.</p>
   <div class="scroll" tabindex="0" role="region" aria-label="Periods and fitted amplitudes">
   <table><thead><tr><th scope="col">(<i>n</i><sub>p</sub>, <i>n</i><sub>g</sub>)</th><th scope="col">Model (d)</th><th scope="col">OGLE ID</th><th scope="col">OGLE (d)</th><th scope="col">Semiamplitude (mmag)</th><th scope="col">Polar Δ<i>T</i>/<i>T</i> (%)</th></tr></thead><tbody>
-<tr id="OGLE02456"><th scope="row"><a href="?mode=OGLE02456#viewer">(0, 197)</a></th><td>37.34</td><td>02456</td><td>37.48</td><td>21.75</td><td>6.29</td></tr>
-<tr id="OGLE01078"><th scope="row"><a href="?mode=OGLE01078#viewer">(0, 198)</a></th><td>28.90</td><td>01078</td><td>27.70</td><td>71.62</td><td>19.23</td></tr>
-<tr id="double"><th scope="row"><a href="?mode=double#viewer">(0, 194) and (0, 195)</a></th><td>262.51 + 87.72</td><td>14592</td><td>244.31 + 87.01</td><td>45.09 + 68.80</td><td>9.93 + 19.13</td></tr>
-<tr id="g194"><th scope="row"><a href="?mode=g194#viewer">(0, 194)</a></th><td>262.51</td><td>23113</td><td>263.94</td><td>39.91</td><td>16.36</td></tr>
-<tr id="g195"><th scope="row"><a href="?mode=g195#viewer">(0, 195)</a></th><td>87.72</td><td>14592</td><td>87.01</td><td>71.43</td><td>21.23</td></tr>
-<tr id="g196"><th scope="row"><a href="?mode=g196#viewer">(0, 196)</a></th><td>52.38</td><td>11088</td><td>53.35</td><td>23.06</td><td>11.06</td></tr>
-<tr id="g197"><th scope="row"><a href="?mode=g197#viewer">(0, 197)</a></th><td>37.34</td><td>30575</td><td>37.33</td><td>38.46</td><td>15.71</td></tr>
-<tr id="g198"><th scope="row"><a href="?mode=g198#viewer">(0, 198)</a></th><td>28.90</td><td>08507</td><td>28.54</td><td>35.39</td><td>14.91</td></tr>
-<tr id="g199"><th scope="row"><a href="?mode=g199#viewer">(0, 199)</a></th><td>23.55</td><td>11710</td><td>23.64</td><td>24.78</td><td>11.65</td></tr>
+<tr id="OGLE02456"><th scope="row"><a href="?mode=OGLE02456#viewer">(0, 197)</a></th><td>37.35</td><td>02456</td><td>37.48</td><td>21.75</td><td>6.26</td></tr>
+<tr id="OGLE01078"><th scope="row"><a href="?mode=OGLE01078#viewer">(0, 198)</a></th><td>28.91</td><td>01078</td><td>27.70</td><td>71.62</td><td>18.97</td></tr>
+<tr id="double"><th scope="row"><a href="?mode=double#viewer">(0, 194) and (0, 195)</a></th><td>262.48 + 87.74</td><td>14592</td><td>244.31 + 87.01</td><td>45.09 + 68.80</td><td>9.93 + 19.03</td></tr>
+<tr id="g194"><th scope="row"><a href="?mode=g194#viewer">(0, 194)</a></th><td>262.48</td><td>23113</td><td>263.94</td><td>39.91</td><td>16.29</td></tr>
+<tr id="g195"><th scope="row"><a href="?mode=g195#viewer">(0, 195)</a></th><td>87.74</td><td>14592</td><td>87.01</td><td>71.43</td><td>21.15</td></tr>
+<tr id="g196"><th scope="row"><a href="?mode=g196#viewer">(0, 196)</a></th><td>52.39</td><td>11088</td><td>53.35</td><td>23.06</td><td>10.83</td></tr>
+<tr id="g197"><th scope="row"><a href="?mode=g197#viewer">(0, 197)</a></th><td>37.35</td><td>30575</td><td>37.33</td><td>38.46</td><td>15.52</td></tr>
+<tr id="g198"><th scope="row"><a href="?mode=g198#viewer">(0, 198)</a></th><td>28.91</td><td>08507</td><td>28.54</td><td>35.39</td><td>14.65</td></tr>
+<tr id="g199"><th scope="row"><a href="?mode=g199#viewer">(0, 199)</a></th><td>23.55</td><td>11710</td><td>23.64</td><td>24.78</td><td>11.38</td></tr>
 </tbody></table></div>
   <p class="caption">The table abbreviates OGLE-BLG-RRLYR identifiers to their final five digits. The two components in the double row are listed in order of decreasing period. The orders identify the static dipole contributing most strongly on the low-frequency side. The same star supplies the 87 d comparison alone and in the double.</p>
-  <p>We chose OGLE-02456 and OGLE-01078 by mean pulse shape and period. We fit the model dipole brightening with 8 harmonics for OGLE-02456 and 9 for OGLE-01078 before matching <i>A</i>₁. These orders gave the smallest errors on the observations we held out of the fits. The other examples show the original 100-harmonic response. The polar temperatures give the peak of the underlying response at the displayed scale.</p>
+  <p>We chose OGLE-02456 and OGLE-01078 by mean pulse shape and period. We fit the model dipole brightening with 8 harmonics for OGLE-02456 and 9 for OGLE-01078 before matching <i>A</i>₁. These orders gave the smallest errors on the observations we held out of the fits. The other examples use 100 harmonics for the dipole brightening. The polar temperatures give the peak of the underlying response at the displayed scale.</p>
   <p class="caption">The six growing modes come from the linear Floquet analysis of a full-amplitude radial pulsation. The examples assume a pole-on view, uniform intensity and a blackbody spectrum through the Bessell <i>I</i> band. The radial pulsation uses 100 harmonics. The largest temperature amplitudes extend beyond the small perturbations assumed by linear theory. The calculation leaves saturation and mode selection open.</p>
 </section>
 <section id="photometry"><h2>Photometry and model</h2>

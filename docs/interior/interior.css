@@ -84,6 +84,8 @@
   .angles label.check {white-space:normal;max-width:85px}
 }
 .motion {padding-bottom:6px}
+.motion button:disabled {color:var(--muted);border-color:var(--line);cursor:default;opacity:.65}
+.motion input:disabled {cursor:default}
 .gainTrack {display:flex;align-items:center;gap:8px;margin-top:5px}
 .layout .gainTrack input {margin:0;flex:1;min-width:0}
 #ampLimit {font-size:11px;white-space:nowrap;color:var(--muted)}

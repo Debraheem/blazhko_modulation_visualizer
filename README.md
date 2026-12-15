@@ -12,8 +12,8 @@ Choose one of four reference stars to follow a growing dipole on the full-amplit
 |---|---|---|---|---:|---:|---:|
 | [V783 Cyg](https://debraheem.github.io/blazhko_modulation_visualizer/?star=V783) | 2720, 489 | (0, 221) | Kepler | 14.917 | 27.667 | 39.75 |
 | [Z CVn](https://debraheem.github.io/blazhko_modulation_visualizer/?star=ZCVn) | 2720, 489 | (0, 221) | V | 14.917 | 22.931 | 150.33 |
-| [OGLE-02456](https://debraheem.github.io/blazhko_modulation_visualizer/?star=OGLE02456) | 2742, 317 | (0, 197) | I | 37.339 | 37.479 | 21.75 |
-| [OGLE-01078](https://debraheem.github.io/blazhko_modulation_visualizer/?star=OGLE01078) | 2742, 317 | (0, 198) | I | 28.903 | 27.697 | 71.62 |
+| [OGLE-02456](https://debraheem.github.io/blazhko_modulation_visualizer/?star=OGLE02456) | 2742, 317 | (0, 197) | I | 37.347 | 37.479 | 21.75 |
+| [OGLE-01078](https://debraheem.github.io/blazhko_modulation_visualizer/?star=OGLE01078) | 2742, 317 | (0, 198) | I | 28.905 | 27.697 | 71.62 |
 
 The orders label the leading low-frequency component of the model dipole. Photometry alone cannot identify the mode of the observed star. At each modulation phase we find the brightest point of the pulse. The semiamplitude of the first Fourier harmonic of these maxima sets the pole-on model scale. We choose phase zero at the bright maximum of the fitted sinusoid.
 
@@ -27,9 +27,9 @@ Play moves the same material faces in both views. The solid **Shell edges** can 
 
 **Cutaway thickness** spreads the selected layers apart on screen while keeping the outer radius fixed. Thin shells start at 50% of the outer radius and can expand to 75%. Wider intervals keep their physical proportions. The Width slider selects the actual mass interval.
 
-**Exaggeration** uses a single factor throughout playback. Its maximum depends on the selected mass interval, the displayed thickness and the motion components. The viewer checks the largest pulse compression between adjacent mass points and bounds the dipole differences over both cycles. It keeps a 5% margin below the calculated limit, with a minimum of 1× and a maximum of 500,000×. The radial pulse cannot drive the cutaway through the origin. A dipole translation can still move the core across the center. The table and color scales keep their physical units.
+**Dipole motion** magnifies the radial and horizontal dipole displacements together. The radial pulse always uses its calculated amplitude when shown. Auto chooses a fixed magnification for the selected layers. The limit accounts for compression during the radial pulse and the relative dipole motion of neighboring layers over both cycles. The colors, profiles and table give the physical displacements at 1×.
 
-The radial pulse is measured from each layer’s time-averaged radius. At latitude λ the dipole adds ξᵣ sin λ along the radius and ξₕ cos λ toward the north. Color gives the signed dipole components. To see the physical proportions, set motion to **1×** and clear **Expand thin layers**. The default follows the pulse and beat at their calculated frequency ratio. **Pulsation only** holds the beat phase fixed. Each single-phase view samples the solution along one direction in phase space.
+The radial pulse is measured from each layer’s time-averaged radius. At latitude λ the dipole adds ξᵣ sin λ along the radius and ξₕ cos λ toward the north. Color gives the signed dipole components. To see the physical proportions, select **1× dipole** and clear **Expand thin layers**. The default follows the pulse and beat at their calculated frequency ratio. **Pulsation only** holds the beat phase fixed. Each single-phase view samples the solution along one direction in phase space.
 
 The interior uses the revised cycles and GYRE basis described below. The peak polar temperature perturbation is fixed at 0.01% for every dipole. This common normalization allows comparisons across the seven growing solutions. The surface animations use amplitudes fitted to photometry.
 
@@ -37,7 +37,7 @@ The interior uses the revised cycles and GYRE basis described below. The peak po
 
 The two panels show the power on either side of the fundamental or one of its harmonics. Each panel uses the pulsation frequency of its own light curve. Choose the star on the surface viewer or select V355 Lyr or V450 Lyr in the spectra section. The [2742 comparisons](https://debraheem.github.io/blazhko_modulation_visualizer/2742.html#spectra) include all six dipoles and both periods of the double modulation in OGLE-14592.
 
-The spectra use cycles 489 and 317 with the revised GYRE treatment of the local temperature gradient and the convective response at cell faces (82a7200d). We use the original stellar fits and determine the pole-on dipole amplitude again from the first harmonic of maximum light. The movies, surface viewer and earlier period tables retain their original solutions.
+All views use the same two full-star calculations with `star_floquet` and GYRE 82a7200d. We used cycle 489 for model 2720 and cycle 317 for model 2742. The static reference models use the atmospheric boundary values of pressure and temperature and the opacity and opacity derivatives of the outermost cell. We retained the observed light-curve fits and recalibrated each model dipole to the first harmonic of maximum light.
 
 A single dipole changes both the amplitude and phase of the fundamental in the light curve. Each change alone gives equal power in the two side peaks to first order. Their interference increases the power in one peak and decreases it in the other. The relative phase follows from the computed dipole. Neither peak is fitted separately.
 
@@ -57,7 +57,7 @@ The viewer opens at 60° so both hemispheres are visible. The left disk shows th
 
 Play advances the Blazhko phase with one complete pulsation on the horizontal axis. Drag across any panel to read all four quantities. The plots open at the strongest positive polar temperature perturbation. The close view covers 80 minutes before through 40 minutes after maximum light. Small dots mark the original surface samples.
 
-On the V783 Cyg scale the polar temperature rises 4.61% above the radial solution 20.36 minutes before mean maximum light. It drops to 1.06% at maximum light. The peak spans 27.67 minutes at half height. At the temperature peak, the pole has moved outward by 0.0200% of the mean radius.
+On the V783 Cyg scale the polar temperature rises 4.61% above the radial solution 20.36 minutes before mean maximum light. It drops to 1.05% at maximum light. The peak spans 27.83 minutes at half height. At the temperature peak, the pole has moved outward by 0.0203% of the mean radius.
 
 The [downloads](https://debraheem.github.io/blazhko_modulation_visualizer/dipole.html#downloads) include MP4, GIF, PDF and CSV files for each star. The CSV files give one row per surface sample at each of 40 evenly spaced Blazhko phases and the phase of the temperature peak. The radial displacement is positive outward at the positive pole. Horizontal displacement is positive toward that pole at the equator. Brightening is positive for an increase in light. Only this last quantity depends on viewing angle. The downloads use 60°.
 
@@ -71,9 +71,9 @@ The [OGLE Galactic bulge archive](https://ogle.astrouw.edu.pl/ogle/ogle4/OCVS/bl
 
 The model 2720 dipole couples (0, 221) and (1, 202). For model 2742 the leading pairs are (0, 197) with (0, 190) and (0, 198) with (0, 189). The radial periods are 0.677151 and 0.623420 d respectively.
 
-We fit the two quadratures of the model dipole brightening with 8 pulsation harmonics for OGLE-02456 and 9 for OGLE-01078. The observed modulation fits use 10 and 12, respectively. We compared 17 model orders from 4 to 100, withholding one of five successive time intervals at a time. We kept the measured periods fixed, fitted the mean stellar pulse and drift on the training data and used the first harmonic of maximum light to set the scale and phase of the model dipole. The selected orders gave the smallest weighted RMS errors on the withheld intervals, 13.29 and 26.17 mmag. This compares representations of the dipole at the measured periods. The animations use the actual model periods.
+We fit the two quadratures of the model dipole brightening with 8 pulsation harmonics for OGLE-02456 and 9 for OGLE-01078. The observed modulation fits use 10 and 12, respectively. We compared 17 model orders from 4 to 100, withholding one of five successive time intervals at a time. We kept the measured periods fixed, fitted the mean stellar pulse and drift on the training data and used the first harmonic of maximum light to set the scale and phase of the model dipole. The selected orders gave the smallest weighted RMS errors on the withheld intervals, 13.28 and 26.10 mmag. This compares representations of the dipole at the measured periods. The animations use the actual model periods.
 
-The surface temperature and displacements use the same amplitude and phase at all 717 native samples. Their peak polar temperature amplitudes are 6.29% and 19.23%. The larger scale is a substantial extrapolation of linear theory. These examples illustrate the observed modulation amplitude. A linear Floquet calculation does not predict saturation.
+The surface temperature and displacements use the same amplitude and phase at all 717 native samples. Their peak polar temperature amplitudes are 6.26% and 18.97%. The larger scale is a substantial extrapolation of linear theory. These examples illustrate the observed modulation amplitude. A linear Floquet calculation does not predict saturation.
 
 The reconstruction of V783 Cyg and the Figure 6 comparison with V355 Lyr use [Benkő et al. (2014)](https://doi.org/10.1088/0067-0049/213/2/31). The Z CVn curve uses the published coefficients from [Skarka et al. (2018)](https://doi.org/10.1093/mnras/stx2737).
 

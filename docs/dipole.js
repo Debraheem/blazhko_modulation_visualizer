@@ -12,7 +12,20 @@ function coefficients(model) {
   const amplitude = rows.map((_, i) => Math.hypot(temperature[0][i], temperature[1][i]));
   const j = amplitude.indexOf(Math.max(...amplitude));
   const b = (1 - Math.atan2(temperature[1][j], temperature[0][j]) / (2 * Math.PI)) % 1;
+  // Measure the positive temperature peak at its own modulation phase.
+  // Interpolate between the adjacent saved samples at each half-height crossing.
+  const angle = 2 * Math.PI * b;
+  const peak = temperature[0].map((v, i) => v * Math.cos(angle) - temperature[1][i] * Math.sin(angle));
+  function crossing(step) {
+    const half = peak[j] / 2;
+    let i = j;
+    while (peak[i] > half) i += step;
+    const k = i - step;
+    if (!rows[i]) return NaN;
+    return rows[k][0] + (rows[i][0] - rows[k][0]) * (half - peak[k]) / (peak[i] - peak[k]);
+  }
   return {
+    width: (crossing(1) - crossing(-1)) * 1440 * model.period,
     x: rows.map(r => r[0]), peak: rows[j][0], b,
     minutes: 1440 * model.period, radius: model.meanRadius,
     series: [temperature, surface(5, 100 / model.meanRadius), surface(7, 695700),
@@ -71,7 +84,7 @@ function setup() {
     [[5.15, 2], [zoom ? .33 : .545, zoom ? .15 : .2], [zoom ? 890 : 3450, zoom ? 400 : 1500], [100, 40]];
   $('band').textContent = info.band;
   const minutes = -D.peak * D.minutes;
-  $('peakNote').textContent = 'At Blazhko phase ' + D.b.toFixed(4) + ', the temperature change at the positive pole peaks ' + Math.abs(minutes).toFixed(1) + ' minutes ' + (minutes<0?'after':'before') + ' mean maximum light. ' + (info.ogle ? 'The dipole brightening uses ' + series[selectedStar].modelOrder + ' harmonics. ' : 'The peak spans 27.7 minutes at half height. ') + 'Select “−80 to +40 min” to see individual surface samples.';
+  $('peakNote').textContent = 'At Blazhko phase ' + D.b.toFixed(4) + ', the temperature change at the positive pole peaks ' + Math.abs(minutes).toFixed(1) + ' minutes ' + (minutes<0?'after':'before') + ' mean maximum light. ' + (info.ogle ? 'The dipole brightening uses ' + series[selectedStar].modelOrder + ' harmonics. ' : 'The peak spans ' + D.width.toFixed(1) + ' minutes at half height. ') + 'Select “−80 to +40 min” to see individual surface samples.';
   fields = D.series.map(([a, c], i) => {
     let f = { a, c, light: i === 3, scale: i === 3 ? proj : 1 };
     let xs = i === 3 ? a.map((_, j) => j / a.length >= .8 ? j / a.length - 1 : j / a.length).sort((a, b) => a - b) : D.x;

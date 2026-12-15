@@ -552,7 +552,7 @@ for(const btn of document.querySelectorAll('.movie')){
   btn.onclick=()=>{
     const on=btn.classList.toggle('playing');
     const image=btn.querySelector('img');
-    image.src='figures/'+btn.dataset.file+(on?'.gif':'.png');
+    image.src='figures/'+btn.dataset.file+(on?'.gif':'.png')+new URL(image.src).search;
     btn.querySelector('span').textContent=on?'■ Stop':'▶ Play';
     btn.setAttribute('aria-label',(on?'Stop':'Play')+btn.getAttribute('aria-label').slice(4));
   };

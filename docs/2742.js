@@ -36,7 +36,12 @@ dark.addEventListener('change', applyTheme);
 theme.addEventListener('change', applyTheme);
 applyTheme();
 const player = document.querySelector('video');
-const two = 'The dashed and dash-dotted curves separate the two contributions. Black gives their sum. The shorter modulation makes 2.99 turns per long model beat and 2.81 in the OGLE reconstruction.';
+const revision = new URL(player.src).search;
+function turns(source) {
+  return (lineSpectra.double194[source].beat / lineSpectra.double195[source].beat).toFixed(2);
+}
+const two = 'The dashed and dash-dotted curves separate the two contributions. Black gives their sum. The shorter modulation makes ' +
+  turns('model') + ' turns per long model beat and ' + turns('fit') + ' in the OGLE reconstruction.';
 function show() {
   syncLinks();
   const key = menu.value;
@@ -44,17 +49,17 @@ function show() {
   const interactive = key.startsWith('OGLE');
   const base = (interactive ? 'figures/' : '2742/') + key;
   get('gif').hidden = !interactive;
-  if (interactive) get('gif').href = base + '.gif';
+  if (interactive) get('gif').href = base + '.gif' + revision;
   const play = !player.paused && !player.ended;
-  if (player.getAttribute('src') !== base + '.mp4') {
+  if (player.getAttribute('src') !== base + '.mp4' + revision) {
     player.pause();
-    player.poster = base + '.png';
-    player.src = base + '.mp4';
+    player.poster = base + '.png' + revision;
+    player.src = base + '.mp4' + revision;
     player.playbackRate = +get('speed').value;
     if (play) player.play().catch(() => {});
   }
-  get('movie').href = base + '.mp4';
-  get('still').href = base + '.pdf';
+  get('movie').href = base + '.mp4' + revision;
+  get('still').href = base + '.pdf' + revision;
   get('detail').textContent = 'OGLE-BLG-RRLYR-' + cells[2].textContent + '  ·  ' + cells[0].textContent + '  ·  ' + cells[3].textContent + ' d observed, ' + cells[1].textContent + ' d in the model';
   get('interpret').textContent = key === 'double' ? two : interactive ?
     'Both columns have a first Fourier semiamplitude of ' + cells[4].textContent + ' mmag at maximum light. The dipole label gives the main low-frequency component of the model. The periods advance independently.' : 'The comparison spans one model beat. The OGLE curve advances with its measured period. Replay returns both to the start.';
@@ -71,7 +76,8 @@ const scrub = get('scrub');
 function update() {
   const fraction = player.duration ? player.currentTime / player.duration : 0;
   scrub.value = fraction;
-  const days = parseFloat(get(menu.value).cells[1].textContent);
+  const key = menu.value === 'double' ? 'double194' : menu.value;
+  const days = lineSpectra[key].model.beat;
   get('elapsed').textContent = (fraction * days).toFixed(1) + ' d';
   playButton.textContent = player.ended ? 'Replay' : player.paused ? 'Play' : 'Pause';
 }

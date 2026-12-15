@@ -67,7 +67,7 @@ function setTheme() {
 function loadModel(model) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = 'data/' + model + '.js';
+    script.src = 'data/' + model + '.js?v=2';
     script.onload = resolve;
     script.onerror = reject;
     document.head.append(script);
@@ -139,7 +139,7 @@ const latitude = 35, latitudeSteps = 42, sinLatitude = Math.sin(latitude * deg);
 let layers, gainLimit, requestedGain = 1;
 const defaultThickness = +$('thickness').defaultValue;
 let requestedThickness = defaultThickness, stretch = 1;
-let limits, auto = true, gain = 1, peakFraction, minWidth, span, place, wholeAxis, detailAxis;
+let limits, auto = true, gain = 1, pulseFraction, dipoleFraction, minWidth, span, place, wholeAxis, detailAxis;
 const clamp = (v, l, h) => Math.min(h, Math.max(l, v)), dot = (x, y, f) => x + (y - x) * f;
 
 function lower(x, m) {
@@ -334,7 +334,9 @@ function differenceBound(a, i, b, j) {
 function prepareMotionBounds() {
   const n = grid.x.length;
   if (!grid.compression) {
-    // Largest fractional decrease in each gap on the full mass grid.
+    // Reserve the full 1× pulse before testing any dipole magnification.
+    // Record inward travel in km and the fractional contraction of each gap.
+    grid.inward = new Float64Array(n);
     grid.compression = new Float64Array(n);
     for (let j = 0; j < grid.ph.length; j++) {
       const volumes = pulseVolumes(j, 0, n - 1);
@@ -342,6 +344,7 @@ function prepareMotionBounds() {
       for (let i = 1; i < n; i++) {
         const x = pulseRadius(volumes, i);
         const contraction = 1 - (x - prev) / (grid.x[i] - grid.x[i - 1]);
+        grid.inward[i] = Math.max(grid.inward[i], grid.x[i] - x);
         grid.compression[i] = Math.max(grid.compression[i], contraction);
         prev = x;
       }
@@ -358,25 +361,31 @@ function prepareMotionBounds() {
     mode.radialSlope[i] = differenceBound('r', i, 'r', i - 1) / (1000 * (grid.x[i] - grid.x[i - 1]));
 }
 
-function motionLimit(pulse, dip) {
+function motionLimit(pulse) {
   let inward = 0, compression = 0, tilt = 0, shear = 0;
-  for (let i = li + 1; i <= ri; i++) {
-    const radial = (pulse ? grid.compression[i] : 0) + (dip ? sinLatitude * mode.radialSlope[i] : 0);
-    compression = Math.max(compression, radial / stretch);
-  }
   // A dipole translates each sphere by h along the axis and changes its
   // radius by (r - h) sin(latitude). A uniform shift can cross the origin.
   for (let k = 0; k < layers.length; k++) {
-    const i = layers[k], radius = 1000 * meanRadius(i);
-    if (radius > 0) {
-      const shape = dip ? differenceBound('r', i, 'h', i) : 0;
-      const shift = dip && i === li ? differenceBound('r', i, 'r', 0) : 0;
+    const i = layers[k], radius = 1000 * (meanRadius(i) - (pulse ? grid.inward[i] : 0));
+    if (i > 0) {
+      if (radius <= 0) return 1;
+      const shape = differenceBound('r', i, 'h', i);
+      const shift = i === li ? differenceBound('r', i, 'r', 0) : 0;
       tilt = Math.max(tilt, shape / radius);
-      inward = Math.max(inward, ((pulse ? grid.peak[i] : 0) + sinLatitude * Math.max(shape, shift)) / radius);
+      inward = Math.max(inward, sinLatitude * Math.max(shape, shift) / radius);
     }
-    if (dip && k > 0) {
-      const j = layers[k - 1], gap = 1000 * stretch * (grid.x[i] - grid.x[j]);
-      shear = Math.max(shear, differenceBound('h', i, 'h', j) / gap);
+    if (k > 0) {
+      // Check every mass interval for crossing. Sum their minimum widths
+      // to bound the shear between the two faces used in the drawing.
+      const prev = layers[k - 1];
+      let gap = 0;
+      for (let j = prev + 1; j <= i; j++) {
+        const remaining = stretch - (pulse ? grid.compression[j] : 0);
+        if (remaining <= 0) return 1;
+        compression = Math.max(compression, sinLatitude * mode.radialSlope[j] / remaining);
+        gap += 1000 * (grid.x[j] - grid.x[j - 1]) * remaining;
+      }
+      shear = Math.max(shear, differenceBound('h', i, 'h', prev) / gap);
     }
   }
   // Keep the meridian triangles oriented even when layers slide sideways.
@@ -393,20 +402,21 @@ function motionLimit(pulse, dip) {
 function scaleMotion() {
   const kind = $('motion').value, outer = grid.x[ri] * 1000;
   const pulse = kind !== 'dip', dip = kind !== 'pulse';
-  let peak = 0;
+  let pulsePeak = 0, dipolePeak = 0;
   for (let i = li; i <= ri; i++) {
-    const radial = (pulse ? grid.peak[i] : 0) + (dip ? mode.r[i] * sinLatitude : 0);
-    peak = Math.max(peak, Math.hypot(radial, dip ? mode.h[i] : 0));
+    if (pulse) pulsePeak = Math.max(pulsePeak, grid.peak[i]);
+    if (dip) dipolePeak = Math.max(dipolePeak, Math.hypot(mode.r[i] * sinLatitude, mode.h[i]));
   }
-  peakFraction = peak / outer;
-  gainLimit = motionLimit(pulse, dip);
-  gain = clamp(auto ? .138 / peakFraction : requestedGain, 1, gainLimit);
+  pulseFraction = pulsePeak / outer;
+  dipoleFraction = dipolePeak / outer;
+  gainLimit = dip ? motionLimit(pulse) : 1;
+  gain = dip ? clamp(auto ? .138 / dipoleFraction : requestedGain, 1, gainLimit) : 1;
   $('amp').disabled = gainLimit === 1;
+  $('auto').disabled = $('physical').disabled = !dip;
   $('amp').value = gainLimit === 1 ? 0 : Math.log(gain) / Math.log(gainLimit);
-  $('ampLimit').textContent = 'Max ' + multiplier(gainLimit);
-  $('scaleNote').textContent = gainLimit === 1
-    ? 'This selection is limited to 1×. Expand thin layers or choose a different interval.'
-    : 'The maximum keeps the layers in order throughout the cycle. Drag to rotate.';
+  $('ampLimit').textContent = dip ? 'Max ' + multiplier(gainLimit) : '';
+  $('scaleNote').textContent = (pulse ? 'Radial pulse at 1×. ' : 'Radial pulse off. ') +
+    'Colors show the dipole displacement at 1×. Drag to rotate.';
   labelGain();
 }
 
@@ -435,11 +445,13 @@ function scaleThickness() {
 }
 
 function labelGain() {
-  $('ampval').textContent = multiplier(gain);
-  $('amp').setAttribute('aria-valuetext', multiplier(gain) + ', maximum ' + multiplier(gainLimit));
-  $('auto').classList.toggle('active', auto);
-  $('auto').setAttribute('aria-pressed', String(auto));
-  $('physical').classList.toggle('active', !auto && gain === 1);
+  const dip = $('motion').value !== 'pulse';
+  $('ampval').textContent = dip ? multiplier(gain) : 'Off';
+  $('amp').setAttribute('aria-valuetext', dip ? multiplier(gain) + ', maximum ' + multiplier(gainLimit) : 'Off');
+  $('auto').classList.toggle('active', dip && auto);
+  $('auto').setAttribute('aria-pressed', String(dip && auto));
+  $('physical').classList.toggle('active', dip && !auto && gain === 1);
+  $('physical').setAttribute('aria-pressed', String(dip && !auto && gain === 1));
 }
 // Interpolate the mechanical solution in phase, and recover the moving
 // Lagrangian radii in volume on the original parent grid at both samples.
@@ -511,7 +523,7 @@ function faces(z) {
 
 function buildMesh(W, H, az, el, margin) {
   const ca = Math.cos(az * deg), sa = Math.sin(az * deg), ce = Math.cos(el * deg), se = Math.sin(el * deg);
-  const pts = [], tri = [], edges = [], outer = grid.x[ri];
+  const pts = [], tri = [], outlines = [], outer = grid.x[ri];
   let xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
   function panel(n, m, fun, id) {
     const o = pts.length;
@@ -530,15 +542,15 @@ function buildMesh(W, H, az, el, margin) {
         const k = pts.length - 1;
         if (i && j)
           tri.push(k - n - 2, k - n - 1, k, id, k - n - 2, k - 1, k, id);
-        if (id < 2) {
-          if (i && (j === 0 || j === m))
-            edges.push(k - 1, k);
-          if (j && (i === 0 || i === n))
-            edges.push(k - n - 1, k);
-        }
-        if ((id === 2 || id === 3) && i && (j === 0 || j === m))
-          edges.push(k - 1, k);
       }
+    // Trace each full edge in sequence so the dash pattern continues
+    // across the mesh, even where the projected segments are very short.
+    const stride = n + 1;
+    if (id < 4) {
+      outlines.push([o, 1, n], [o + m * stride, 1, n]);
+      if (id < 2)
+        outlines.push([o, stride, m], [o + n, stride, m]);
+    }
   }
   const M = 36, N = latitudeSteps, D = layers.length - 1;
   for (let k = 0; k < 2; k++) {
@@ -552,11 +564,12 @@ function buildMesh(W, H, az, el, margin) {
     p.y0 = H / 2 - (p.y0 - (ymax + ymin) / 2) * S;
   }
   const outline = new Path2D();
-  for (let i = 0; i < edges.length; i += 2) {
-    const A = pts[edges[i]], B = pts[edges[i + 1]];
-    if (i === 0 || edges[i] !== edges[i - 1])
-      outline.moveTo(A.x0, A.y0);
-    outline.lineTo(B.x0, B.y0);
+  for (const [start, stride, count] of outlines) {
+    outline.moveTo(pts[start].x0, pts[start].y0);
+    for (let i = 1; i <= count; i++) {
+      const p = pts[start + i * stride];
+      outline.lineTo(p.x0, p.y0);
+    }
   }
   return { pts, tri: new Int32Array(tri), outline, S, W, H, az, el, margin,
     face: new Int8Array(W * H), depth: new Float32Array(W * H), mapR: new Float32Array(W * H), mapH: new Float32Array(W * H),
@@ -566,10 +579,10 @@ function buildMesh(W, H, az, el, margin) {
 function raster(z, g) {
   const { pts, tri, S, W, H, face, depth, mapR, mapH, line } = g, kind = $('motion').value;
   const gridWidth = 32 / (S * Math.max(1, g.margin));
-  const factor = gain / (grid.x[ri] * 1.e3), dip = kind !== 'pulse', pulse = kind !== 'dip';
+  const outer = grid.x[ri] * 1.e3, dipoleGain = kind === 'pulse' ? 0 : gain, pulse = kind !== 'dip';
   for (let p of pts) {
     const i = p.ix, rr = z.r[i] * p.sv, hh = z.h[i] * p.cv;
-    const dr = factor * ((pulse ? z.p[i] : 0) + (dip ? rr : 0)), dh = factor * (dip ? hh : 0);
+    const dr = ((pulse ? z.p[i] : 0) + dipoleGain * rr) / outer, dh = dipoleGain * hh / outer;
     p.x = p.x0 + S * (p.rx * dr + p.hx * dh);
     p.y = p.y0 - S * (p.ry * dr + p.hy * dh);
     p.z = p.z0 + p.rz * dr + p.hz * dh;
@@ -667,7 +680,7 @@ function drawShell(z) {
     return;
   // The largest vector displacement bounds its projection on either axis.
   // Use the same framing for both maps and all phases, even at high gains.
-  const margin = Math.max(.23, gain * peakFraction * 1.01);
+  const margin = Math.max(.23, (pulseFraction + gain * dipoleFraction) * 1.01);
   if (!mesh || W !== mesh.W || H !== mesh.H || az !== mesh.az || el !== mesh.el || margin !== mesh.margin)
     mesh = buildMesh(W, H, az, el, margin);
   $('azval').textContent = az + '°';
