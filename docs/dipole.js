@@ -186,15 +186,25 @@ function choose(key) {
 function pause() { playing = false; $('play').textContent = 'Play'; cancelAnimationFrame(last); }
 let time;
 
-function tick(now) { if (!playing)
-  return; b = (b + Math.max(0, now - time) / 15000) % 1; time = now; draw(); last = requestAnimationFrame(tick); }
-$('play').onclick = () => { if (playing)
-  return pause(); time = performance.now(); playing = true; $('play').textContent = 'Pause'; last = requestAnimationFrame(tick); };
+function tick(now) {
+  if (!playing) return;
+  b = (b + Math.max(0, now - time) / 15000) % 1;
+  time = now;
+  draw();
+  last = requestAnimationFrame(tick);
+}
+function play() {
+  time = performance.now();
+  playing = true;
+  $('play').textContent = 'Pause';
+  last = requestAnimationFrame(tick);
+}
+$('play').onclick = () => playing ? pause() : play();
 $('b').oninput = () => { pause(); b = +$('b').value; draw(); };
 $('x').oninput = () => { x = +$('x').value; draw(); };
 $('peak').onclick = () => { pause(); x = D.peak; b = D.b; draw(); };
 for (const key of starKeys)
-  $(key).onclick = () => { pause(); choose(key); };
+  $(key).onclick = () => choose(key);
 $('inc').oninput = () => {
   const angle = +$('inc').value;
   $('angle').textContent = angle.toFixed(1) + '°';
@@ -215,8 +225,7 @@ document.addEventListener('keydown', e => {
     $('play').click();
   }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden)
-  pause(); });
+document.addEventListener('visibilitychange', () => { time = performance.now(); });
 const dark = matchMedia('(prefers-color-scheme: dark)');
 
 function setTheme() {
@@ -232,3 +241,4 @@ $('theme').onchange = setTheme;
 initSettings();
 setTheme();
 choose(initialStar);
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play();

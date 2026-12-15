@@ -92,3 +92,4 @@ get('expand').onclick = async () => {
 if (!player.requestFullscreen && !player.webkitEnterFullscreen) get('expand').hidden = true;
 document.addEventListener('fullscreenchange', () => { player.controls = document.fullscreenElement === player; });
 update();
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) player.play().catch(update);

@@ -2,6 +2,8 @@
 
 **[Open the interactive model](https://debraheem.github.io/blazhko_modulation_visualizer/)**
 
+The four page tabs keep you in the same browser tab. Playback starts automatically unless your device requests reduced motion. Use Pause to hold a frame.
+
 Choose one of four reference stars to follow a growing dipole on the full-amplitude radial pulsation of a MESA model. The buttons switch the surface, light curves, dipole plots and mode labels together.
 
 | Reference | Model and cycle | Leading orders | Band | Model beat (d) | Observed modulation (d) | First harmonic of maximum light (mmag) |
@@ -15,7 +17,7 @@ The orders label the leading low-frequency component of the model dipole. Photom
 
 ## [Inside a pulsating star](https://debraheem.github.io/blazhko_modulation_visualizer/interior/)
 
-The **Interior** tab opens a separate view of the selected model. Click on the whole-star mass profile to center a shell, or drag across the plot to set its boundaries. Drag on the detailed profiles to narrow the interval. Choose a region from the menu to return to the core, the hydrogen-burning shell or the envelope.
+The **Interior** tab shows the selected model’s internal motion. Click on the whole-star mass profile to center a shell, or drag across the plot to set its boundaries. Drag on the detailed profiles to narrow the interval. Choose a region from the menu to return to the core, the hydrogen-burning shell or the envelope.
 
 Play moves the same material faces in both views. The radial pulse is measured from each layer’s time-averaged radius. At latitude λ the dipole adds ξᵣ sin λ along the radius and ξₕ cos λ toward the north. Color gives the signed dipole components. To see the physical proportions, set motion to **1×** and clear **Expand thin layers**. The pulse and beat phases advance together.
 

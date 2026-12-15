@@ -74,6 +74,7 @@ function loadModel(model) {
   });
 }
 async function choose() {
+  const resume = mode ? playing : !matchMedia('(prefers-reduced-motion: reduce)').matches;
   stop();
   const order = Number($('mode').value);
   const model = order === 221 ? 2720 : 2742;
@@ -92,6 +93,7 @@ async function choose() {
     $('panels').hidden = $('stats').hidden = false;
     $('status').hidden = true;
     reset(false);
+    if (resume) play();
     if (['#overview', '#scene', '#profile'].includes(location.hash))
       $(location.hash.slice(1)).scrollIntoView();
   }
@@ -781,16 +783,16 @@ function tick(now) {
     past = now;
   frameId = requestAnimationFrame(tick);
 }
-$('play').onclick = () => {
-  if (playing) {
-    stop();
-    update();
-    return;
-  }
+function play() {
   playing = true;
   $('play').textContent = 'Ⅱ Pause';
   past = performance.now();
   frameId = requestAnimationFrame(tick);
+}
+$('play').onclick = () => {
+  if (!playing) return play();
+  stop();
+  update();
 };
 window.addEventListener('resize', () => {
   if (!$('panels').hidden) {
