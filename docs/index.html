@@ -47,13 +47,13 @@
   </div>
   <div class="adjust">
     <div class="angle">
-      <label for="inc">Viewing angle <output for="inc" id="angle" aria-live="off">0°</output></label>
+      <label for="inc">Viewing angle <output for="inc" id="angle" aria-live="off">60.0°</output></label>
       <div class="track">
-        <input id="inc" type="range" min="0" max="180" value="0" step=".1" aria-label="Inclination to the positive dipole axis in degrees">
+        <input id="inc" type="range" min="0" max="180" value="60" step=".1" aria-label="Inclination to the positive dipole axis in degrees">
         <div class="presets"><button id="pole">Pole-on</button><button id="edge">Edge-on</button><button id="far">Opposite pole</button></div>
       </div>
     </div>
-    <span class="projection">Dipole signal <output id="signal" for="inc" aria-live="off">100%</output></span>
+    <span class="projection">Dipole signal <output id="signal" for="inc" aria-live="off">50.0%</output></span>
     <label>Dipole motion <select id="gain" aria-label="Magnification of the dipole motion on both disks"><option value="1">1×</option><option value="5">5×</option><option value="10">10×</option></select></label>
     <label><input type="checkbox" id="mesh" checked> Surface grid</label>
   </div>
@@ -63,11 +63,11 @@
       <label class="map-choice">Color
         <select id="field" aria-label="Quantity shown on the dipole disk">
           <option value="temperature">Temperature change (%)</option>
-          <option value="percent">Radius change (% of mean)</option>
+          <option value="percent" selected>Radius change (% of mean)</option>
           <option value="solar">Radius change (R☉)</option>
         </select>
       </label>
-      <canvas id="dipole" width="520" height="492" role="img" aria-label="Dipole temperature perturbation relative to the radial background."></canvas>
+      <canvas id="dipole" width="520" height="492" role="img" aria-label="Dipole radial displacement in percent of the mean stellar radius. Gold is inward and cyan is outward."></canvas>
       <p class="reading" id="polarValue"></p>
     </figure>
     <figure><h3>Radial pulsation + dipole</h3><p id="radius"></p><canvas id="star" width="520" height="492" role="img" aria-label="Photospheric temperature on the pulsating surface in kelvin."></canvas><p class="reading" id="bright"></p></figure>

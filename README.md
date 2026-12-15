@@ -6,6 +6,8 @@ Follow a growing dipole on the nonlinear radial pulsation of MESA model 2720. Ch
 
 ## Using the viewer
 
+The viewer opens at 60° so both hemispheres are visible. The left disk shows the dipole displacement as a percentage of the mean stellar radius.
+
 - Under **Dipole alone**, choose temperature change or radius change. Both radius options show the same displacement, with a color scale in solar radii or percent of the cycle-mean radius (6.364 R☉). At colatitude ϑ the dipole adds ξᵣ cos ϑ to the radius of the radial pulsation at that instant. Gold marks inward displacement and cyan marks outward displacement. Dark purple marks zero. Changing the motion magnification leaves these values unchanged.
 - Drag the viewing angle from one pole through the equator to the other pole. The disk-integrated dipole signal goes through zero at 90°.
 - Drag the time slider to pause. Step by one pulse to compare the surface at the same pulsation phase. The space bar toggles playback when the page has focus. The arrow keys step through a pulse.
