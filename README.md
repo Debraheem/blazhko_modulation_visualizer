@@ -23,6 +23,8 @@ The **Interior** tab shows the selected model’s internal motion. Click on the 
 
 Play moves the same material faces in both views. The solid **Shell edges** can be white, black or the original gray. Auto uses white on a dark background and black on a light background. The dashed reference outline has its own switch. Each displacement readout keeps the same unit and decimal precision throughout playback for a given shell.
 
+**Cutaway thickness** spreads the selected layers apart on screen while keeping the outer radius fixed. Thin shells start at 50% of the outer radius and can expand to 75%. Wider intervals keep their physical proportions. The Width slider selects the actual mass interval. Motion exaggeration ranges from 1× to 500,000×. The view zooms out when needed and stays fixed throughout playback. At high exaggeration the drawn wedge can fold or invert. The displayed measurements remain in physical units.
+
 The radial pulse is measured from each layer’s time-averaged radius. At latitude λ the dipole adds ξᵣ sin λ along the radius and ξₕ cos λ toward the north. Color gives the signed dipole components. To see the physical proportions, set motion to **1×** and clear **Expand thin layers**. The default follows the pulse and beat at their calculated frequency ratio. **Pulsation only** holds the beat phase fixed. Each single-phase view samples the solution along one direction in phase space.
 
 The interior uses the revised cycles and GYRE basis described below. The peak polar temperature perturbation is fixed at 0.01% for every dipole. This common normalization allows comparisons across the seven growing solutions. The surface animations use amplitudes fitted to photometry.

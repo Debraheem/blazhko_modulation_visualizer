@@ -81,7 +81,8 @@
 }
 .motion {padding-bottom:6px}
 .options {border:0;gap:6px 14px;padding-top:5px;flex-wrap:wrap}
-.options .note {flex:1;min-width:150px}
+.options .depth {flex:1;min-width:250px}
+.options .note {flex-basis:100%;margin-top:0}
 table {table-layout:fixed;border-collapse:collapse;text-align:right;font-size:12px;width:100%}
 thead th:first-child {width:11%}
 thead th:nth-child(2) {width:25%}
@@ -162,6 +163,6 @@ details p {margin-top:10px}
   td,th {padding-inline:1px}
   #thick,.axis {font-size:11px}
   .options {justify-content:flex-start}
-  .options .note {flex-basis:100%}
+  .options .depth {flex-basis:100%;min-width:0}
   #local {height:231px}
 }

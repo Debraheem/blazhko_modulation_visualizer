@@ -96,6 +96,7 @@ async function choose() {
     if (saved && saved.order === order && saved.li >= 0 && saved.li < saved.ri && saved.ri < grid.m.length) {
       auto = saved.auto;
       gain = saved.gain;
+      requestedThickness = saved.thickness ?? defaultThickness;
       setView(saved.map, false);
       region(saved.region, saved.li, saved.ri);
       probe = clamp(saved.probe, first, last);
@@ -133,7 +134,10 @@ function unpack(s, wide = false) {
   return wide ? new Float64Array(t.buffer) : new Float32Array(t.buffer);
 }
 let mode, grid, li, ri, first, last, lo, hi, probe, playing = false, past, frameId, turning = false, brush = null, mesh = null, frame = null;
-let limits, auto = true, gain = 1, cap = 1, stretch = 1, minWidth, span, place, wholeAxis, detailAxis;
+const maxGain = 500_000;
+const defaultThickness = +$('thickness').defaultValue;
+let requestedThickness = defaultThickness, stretch = 1;
+let limits, auto = true, gain = 1, peakFraction, minWidth, span, place, wholeAxis, detailAxis;
 const clamp = (v, l, h) => Math.min(h, Math.max(l, v)), dot = (x, y, f) => x + (y - x) * f;
 
 function lower(x, m) {
@@ -203,6 +207,7 @@ function reset(full = true) {
     $('ghost').checked = true;
     $('edges').value = 'auto';
     $('stretch').checked = true;
+    requestedThickness = defaultThickness;
     $('motion').value = 'sum';
     $('timescale').value = 'linked';
     $('speed').value = '1';
@@ -278,7 +283,7 @@ function select(l, r, manual = false) {
     $(k + 'max').textContent = '+' + lengthText(limits[k]);
   }
   scaleMotion();
-  mesh = null;
+  scaleThickness();
   drawWhole();
   update();
 }
@@ -296,16 +301,39 @@ function scaleMotion() {
     const radial = (kind === 'dip' ? 0 : grid.peak[i]) + (kind === 'pulse' ? 0 : mode.r[i] * Math.sin(35 * deg));
     peak = Math.max(peak, Math.hypot(radial, kind === 'pulse' ? 0 : mode.h[i]));
   }
-  cap = Math.max(1, .22 * outer / peak);
-  gain = auto ? Math.max(1, .138 * outer / peak) : clamp(gain, 1, cap);
-  $('amp').value = cap <= 1 ? 0 : Math.log(gain) / Math.log(cap);
-  stretch = $('stretch').checked ? Math.max(1, .32 / (1 - grid.x[li] / grid.x[ri])) : 1;
-  const km = grid.x[ri] - grid.x[li];
-  $('thick').textContent = 'Mean thickness ' + (km >= 1 ? km.toLocaleString('en-US', { maximumSignificantDigits: 4 }) + ' km' : lengthText(km * 1000)) + '   ·   ' + (stretch > 1.00001 ? 'Thickness shown at ' + multiplier(stretch) : 'True layer proportions');
+  peakFraction = peak / outer;
+  gain = clamp(auto ? .138 / peakFraction : gain, 1, maxGain);
+  $('amp').value = Math.log(gain) / Math.log(maxGain);
   labelGain();
 }
 
+// Stretch only the mean separation of the material faces. Keep the requested
+// depth when a broader interval temporarily requires a larger minimum.
+function scaleThickness() {
+  const slider = $('thickness'), expand = $('stretch');
+  const km = grid.x[ri] - grid.x[li];
+  const natural = 100 * km / grid.x[ri];
+  const limit = 75;
+  expand.disabled = natural >= limit;
+  slider.disabled = expand.disabled || !expand.checked;
+  slider.min = expand.disabled ? 0 : natural;
+  slider.max = Math.max(limit, natural);
+  const shown = slider.disabled ? natural : clamp(requestedThickness, natural, limit);
+  slider.value = shown;
+  stretch = shown / natural;
+  const text = stretch === 1 ? 'True thickness' : Number(shown.toFixed(1)) + '% of outer radius';
+  $('thicknessValue').textContent = text;
+  slider.setAttribute('aria-valuetext', text);
+  const length = km >= 1 ? km.toLocaleString('en-US', { maximumSignificantDigits: 4 }) + ' km' : lengthText(km * 1000);
+  $('thick').textContent = 'Mean thickness ' + length + '   ·   ' +
+    (stretch > 1 ? 'Thickness shown at ' + multiplier(stretch) : 'True layer proportions');
+  mesh = null;
+}
+
 function labelGain() {
+  $('scaleNote').textContent = gain * peakFraction > .23
+    ? 'View zoomed out to fit the motion. Extreme exaggeration can fold the shell.'
+    : 'Drag to rotate. Motion scales up to 500,000×. Colors show dipole displacement.';
   $('ampval').textContent = multiplier(gain);
   $('amp').setAttribute('aria-valuetext', multiplier(gain));
   $('auto').classList.toggle('active', auto);
@@ -371,7 +399,7 @@ function faces(z) {
 // Every vertex carries a material face and the projected unit vectors er and
 // e_lambda. Fit the camera to the mean wedge once, independent of phase.
 
-function buildMesh(W, H, az, el) {
+function buildMesh(W, H, az, el, margin) {
   const ca = Math.cos(az * deg), sa = Math.sin(az * deg), ce = Math.cos(el * deg), se = Math.sin(el * deg);
   const pts = [], tri = [], edges = [], samp = new Set([li, ri]), outer = grid.x[ri];
   if (ri - li <= 168) {
@@ -419,7 +447,7 @@ function buildMesh(W, H, az, el) {
     panel(D, N, (i, j) => [layers[i], 60 * k, -35 + 70 * j / N], 2 + k);
     panel(M, D, (i, j) => [layers[j], 60 * i / M, 70 * k - 35], 4 + k);
   }
-  const S = Math.min((W - 6) / (xmax - xmin + .46), (H - 6) / (ymax - ymin + .46));
+  const S = Math.min((W - 6) / (xmax - xmin + 2 * margin), (H - 6) / (ymax - ymin + 2 * margin));
   for (let p of pts) {
     p.x0 = (p.x0 - (xmax + xmin) / 2) * S + W / 2;
     p.y0 = H / 2 - (p.y0 - (ymax + ymin) / 2) * S;
@@ -431,13 +459,14 @@ function buildMesh(W, H, az, el) {
       outline.moveTo(A.x0, A.y0);
     outline.lineTo(B.x0, B.y0);
   }
-  return { pts, tri: new Int32Array(tri), outline, S, W, H, az, el,
+  return { pts, tri: new Int32Array(tri), outline, S, W, H, az, el, margin,
     face: new Int8Array(W * H), depth: new Float32Array(W * H), mapR: new Float32Array(W * H), mapH: new Float32Array(W * H),
     line: new Uint8Array(W * H), image: new ImageData(W, H) };
 }
 
 function raster(z, g) {
   const { pts, tri, S, W, H, face, depth, mapR, mapH, line } = g, kind = $('motion').value;
+  const gridWidth = 32 / (S * Math.max(1, g.margin));
   const factor = gain / (grid.x[ri] * 1.e3), dip = kind !== 'pulse', pulse = kind !== 'dip';
   for (let p of pts) {
     const i = p.ix, rr = z.r[i] * p.sv, hh = z.h[i] * p.cv;
@@ -472,7 +501,7 @@ function raster(z, g) {
         mapH[ix] = w * A.h + u * B.h + v * C.h;
         if (id < 2) {
           const lon = w * A.lon + u * B.lon + v * C.lon, lat = w * A.lat + u * B.lat + v * C.lat;
-          line[ix] = (Math.abs(lon - Math.round(lon / 15) * 15) < 32 / S || Math.abs(lat - Math.round(lat / 15) * 15) < 32 / S) ? 1 : 0;
+          line[ix] = (Math.abs(lon - Math.round(lon / 15) * 15) < gridWidth || Math.abs(lat - Math.round(lat / 15) * 15) < gridWidth) ? 1 : 0;
         }
         else
           line[ix] = 0;
@@ -533,8 +562,11 @@ function drawShell(z) {
   const W = Math.round(bb.width * sc), H = Math.round(bb.height * sc), az = +$('az').value, el = +$('el').value;
   if (W < 2 || H < 2)
     return;
-  if (!mesh || W !== mesh.W || H !== mesh.H || az !== mesh.az || el !== mesh.el)
-    mesh = buildMesh(W, H, az, el);
+  // The largest vector displacement bounds its projection on either axis.
+  // Use the same framing for both maps and all phases, even at high gains.
+  const margin = Math.max(.23, gain * peakFraction * 1.01);
+  if (!mesh || W !== mesh.W || H !== mesh.H || az !== mesh.az || el !== mesh.el || margin !== mesh.margin)
+    mesh = buildMesh(W, H, az, el, margin);
   $('azval').textContent = az + '°';
   $('elval').textContent = el + '°';
   raster(z, mesh);
@@ -791,7 +823,7 @@ $('width').oninput = () => {
 $('width').onchange = $('width').onlostpointercapture = () => { widthAnchor = null; };
 $('amp').oninput = () => {
   auto = false;
-  gain = cap ** +$('amp').value;
+  gain = maxGain ** +$('amp').value;
   labelGain();
   drawShell(frame);
 };
@@ -810,9 +842,13 @@ $('motion').onchange = () => {
   scaleMotion();
   drawShell(frame);
 };
+$('thickness').oninput = () => {
+  requestedThickness = $('thickness').valueAsNumber;
+  scaleThickness();
+  drawShell(frame);
+};
 $('stretch').onchange = () => {
-  mesh = null;
-  scaleMotion();
+  scaleThickness();
   drawShell(frame);
 };
 $('edges').onchange = () => drawShell(frame);
@@ -892,6 +928,7 @@ viewSession.remember(['mode', 'az', 'el', 'edges', 'ghost', 'stretch', 'motion',
   if ($('panels').hidden) return null;
   return {
     order: +$('mode').value, region: $('region').value, li, ri, probe, gain, auto, playing,
+    thickness: requestedThickness,
     map: document.querySelector('.mapSwitch .active').id, guide: $('guide').open
   };
 });
