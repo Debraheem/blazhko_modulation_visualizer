@@ -21,6 +21,8 @@ The orders label the leading low-frequency component of the model dipole. Photom
 
 The **Interior** tab shows the selected model’s internal motion. Click on the whole-star mass profile to center a shell, or drag across the plot to set its boundaries. Drag on the detailed profiles to narrow the interval. Choose a region from the menu to return to the core, the hydrogen-burning shell or the envelope.
 
+**Displacement by mass** shows radial displacement at the positive pole and horizontal displacement at the equator by default. Check **Use one angle for both components** to sample both at the same angle θ from the positive pole. The radial displacement is ξᵣ cos θ, positive outward. The horizontal displacement is ξₕ sin θ, positive northward. Peak amplitudes use absolute values. The slider changes only the detailed plots and their readout. The axes stay fixed for comparison.
+
 Play moves the same material faces in both views. The solid **Shell edges** can be white, black or the original gray. Auto uses white on a dark background and black on a light background. The dashed reference outline has its own switch. Each displacement readout keeps the same unit and decimal precision throughout playback for a given shell.
 
 **Cutaway thickness** spreads the selected layers apart on screen while keeping the outer radius fixed. Thin shells start at 50% of the outer radius and can expand to 75%. Wider intervals keep their physical proportions. The Width slider selects the actual mass interval. Motion exaggeration ranges from 1× to 500,000×. The view zooms out when needed and stays fixed throughout playback. At high exaggeration the drawn wedge can fold or invert. The displayed measurements remain in physical units.

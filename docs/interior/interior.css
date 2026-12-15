@@ -36,6 +36,10 @@
 .layout output {float:right;margin-left:4px;color:var(--blue);font-weight:650}
 .layout canvas {touch-action:none;cursor:crosshair}
 #whole {height:144px}
+.profileAngle {margin:8px 0}
+#angleControls {margin-top:7px}
+.angleTicks {display:grid;grid-template-columns:1fr auto 1fr;color:var(--muted);font-size:11px}
+.angleTicks span:last-child {text-align:right}
 #local {height:244px}
 #reading {display:grid;grid-template-columns:1fr 1.12fr;column-gap:16px;line-height:1.6;background:var(--soft);border-radius:5px;padding:5px 8px;margin-top:7px;font-size:12px}
 #reading .sample {grid-column:1/-1}

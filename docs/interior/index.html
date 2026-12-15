@@ -9,10 +9,10 @@
 <title>Stellar interior · Blazhko modulation</title>
 <link rel="icon" href="../mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css?v=8">
-<link rel="stylesheet" href="interior.css?v=2">
+<link rel="stylesheet" href="interior.css?v=3">
 <script defer src="../playback.js" data-view="interior"></script>
 <script defer src="../managua.js"></script>
-<script defer src="interior.js?v=4"></script>
+<script defer src="interior.js?v=5"></script>
 </head>
 <body>
 <header>
@@ -173,6 +173,14 @@
           <option value="peak">Peak amplitude</option>
         </select>
       </div>
+      <div class="profileAngle">
+        <label class="check"><input type="checkbox" id="sharedAngle" aria-controls="angleControls">Use one angle for both components</label>
+        <div id="angleControls" hidden>
+          <label for="polarAngle">Angle from the positive pole <output id="angleValue" for="polarAngle">45°</output></label>
+          <input type="range" id="polarAngle" min="0" max="180" step="1" value="45">
+          <div class="angleTicks" aria-hidden="true"><span>0° Pole</span><span>90° Equator</span><span>180° Opposite pole</span></div>
+        </div>
+      </div>
       <p id="scope">Drag to refine the selection. Dots mark the two shell boundaries.</p>
       <canvas id="local" aria-label="Radial and horizontal dipole profiles against mass, with selected boundaries."></canvas>
       <div class="axis">Enclosed mass (M☉)</div>
@@ -190,7 +198,8 @@
     <p>Both views show the same wedge spanning 60° in longitude and latitudes −35° to +35°. At a rotation of −60° you look into the inner face. At +110° you see the outer face. Use Shell edges to change the solid lines where faces meet. Auto uses white in dark mode and black in light mode. The dashed lines trace the wedge at its cycle-mean radii without the dipole. A slight tilt reveals the cut faces.</p>
     <p>Cutaway thickness controls the distance between the two faces as a percentage of the outer radius. The outer face stays fixed while the inner face moves inward. Expand thin layers starts at 50% and allows up to 75%. A wider region keeps its true proportions. To select different material, use Width on the mass plot. For physical proportions, clear Expand thin layers and select 1× motion.</p>
     <p>At latitude λ a material point moves radially by the saved change in radius relative to the time mean plus ξᵣ sin λ, and toward the north by ξₕ cos λ. Choose the radial pulse, the dipole, or both. The motion slider multiplies the selected displacements by the same factor, from 1× to 500,000×. Auto chooses a factor for the selected layers and holds it fixed through playback. For large factors the camera zooms out to fit the full range of motion. Folds or inversions at high exaggeration are display effects. The table and colors retain their physical units.</p>
-    <p>The two Managua color scales show the signed dipole components relative to the radially pulsating star. They stay fixed over both phases for each selection. Each map has its own units and limits. The table and plots give the coefficients at the pole and equator. A positive sign means outward or northward displacement. Color describes position. Velocity can have either sign at that position. The radial pulse column is the instantaneous change in the radius of each boundary from its cycle mean.</p>
+    <p>The two Managua color scales show the signed dipole components relative to the radially pulsating star. They stay fixed over both phases for each selection. Each map has its own units and limits. The table and whole-star plot give the radial displacement at the positive pole and the horizontal displacement at the equator. A positive sign means outward or northward displacement. Color describes position. Velocity can have either sign at that position. The radial pulse column is the instantaneous change in the radius of each boundary from its cycle mean.</p>
+    <p>Displacement by mass starts with the same pole and equator values. Check <strong>Use one angle for both components</strong> to sample a single direction through the star. For an angle θ from the positive pole, the dipole displaces material by ξᵣ cos θ outward and ξₕ sin θ northward. At the equator the radial component vanishes. At either pole the horizontal component vanishes. Peak amplitude uses the magnitudes. Changing θ affects only the detailed profiles and the readout below them.</p>
     <p>Pulsation + Blazhko advances both phases at the calculated frequency ratio. Blazhko only holds the radial pulse fixed. Pulsation only holds the Blazhko phase fixed. Drag the held phase to compare a different part of the cycle. At 1× the selected cycle takes nine seconds. Playback speed leaves the displacements unchanged.</p>
     <p>Switching pages preserves the selected shell, orientation, phases and playback settings in this browser tab. Reset returns the selected solution to its H-shell close-up.</p>
     <p>Pulse phase zero is maximum photospheric radius. Each solution has its own beat origin. The peak of each component is taken over the sampled pulse and continuous beat phase separately at each mass. A peak profile therefore need not occur at a single instant. The two plots use the full mass grid. The 3D view samples the depth of broad intervals for display.</p>

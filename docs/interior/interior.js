@@ -204,6 +204,9 @@ function reset(full = true) {
     $('az').value = -18;
     $('el').value = -19;
     $('view').value = 'signed';
+    $('sharedAngle').checked = false;
+    $('polarAngle').value = $('polarAngle').defaultValue;
+    showProfileAngle();
     $('ghost').checked = true;
     $('edges').value = 'auto';
     $('stretch').checked = true;
@@ -669,9 +672,21 @@ function drawWhole() {
   ticks();
 }
 
+// The cutaway uses latitude. Here the angle is measured from its positive
+// pole, so the radial and northward factors are cos(theta) and sin(theta).
+function profileFactors(angle, peak) {
+  if (angle === null) return { r: 1, h: 1 };
+  const r = angle === 90 ? 0 : Math.cos(angle * deg);
+  const h = angle === 0 || angle === 180 ? 0 : Math.sin(angle * deg);
+  return { r: peak ? Math.abs(r) : r, h };
+}
+
 function drawLocal() {
   const ax = detailAxis = axes('local', first, last), { L, R, h, w, line, label, band, ticks, curve, X } = ax;
   const peak = $('view').value === 'peak', data = peak ? mode : frame;
+  const angle = $('sharedAngle').checked ? $('polarAngle').valueAsNumber : null;
+  const factors = profileFactors(angle, peak);
+  // Keep the original limits and units so the change with angle is visible.
   for (let k of ['r', 'h']) {
     const top = 26 + (k === 'r' ? 0 : (h - 19) / 2), bottom = top + (h - 19) / 2 - 32;
     let mx = 0, mn = Infinity;
@@ -682,7 +697,8 @@ function drawLocal() {
     const wide = mx > 80 * Math.max(.03, mn) && mx > 10, unit = mx > 1500 ? 1000 : mx < .1 ? .01 : 1;
     const transform = x => wide ? Math.asinh(x) : x, A = transform(mx * 1.08);
     const Y = x => bottom - (bottom - top) * (peak ? transform(x) / A : .5 + .5 * transform(x) / A);
-    const name = (k === 'r' ? 'Radial at the pole' : 'Horizontal at the equator') + ' (' + (unit === 1 ? 'm' : unit === 1000 ? 'km' : 'cm') + ')';
+    const where = angle === null ? (k === 'r' ? 'the pole' : 'the equator') : angle + '°';
+    const name = (k === 'r' ? 'Radial at ' : 'Horizontal at ') + where + ' (' + (unit === 1 ? 'm' : unit === 1000 ? 'km' : 'cm') + ')';
     label(name, L, top - 9, 'left', ink[k], true);
     if (wide)
       label('asinh', R, top - 9, 'right');
@@ -695,13 +711,13 @@ function drawLocal() {
     }
     const px = X(grid.m[probe]);
     line(px, top, px, bottom, ink.guide, .85);
-    curve(data[k], Y, k, top, bottom, true);
+    curve(data[k], value => Y(value * factors[k]), k, top, bottom, true);
   }
   ticks();
   $('sampleMass').textContent = grid.m[probe].toFixed(prec(grid.m[last] - grid.m[first]) + 1) + ' M☉';
   $('sampleType').textContent = peak ? 'Peak magnitudes' : 'At this phase';
-  $('sampleR').textContent = displacement(data.r[probe], mode.r[probe], !peak);
-  $('sampleH').textContent = displacement(data.h[probe], mode.h[probe], !peak);
+  $('sampleR').textContent = displacement(data.r[probe] * factors.r, mode.r[probe], !peak);
+  $('sampleH').textContent = displacement(data.h[probe] * factors.h, mode.h[probe], !peak);
 }
 
 function update() {
@@ -802,6 +818,22 @@ for (const k of ['r', 'h'])
   rotate($(k));
 for (let k of ['both', 'onlyr', 'onlyh'])
   $(k).onclick = () => setView(k);
+function showProfileAngle() {
+  $('angleControls').hidden = !$('sharedAngle').checked;
+  const angle = $('polarAngle').value + '°';
+  $('angleValue').textContent = angle;
+  $('polarAngle').setAttribute('aria-valuetext', angle + ' from the positive pole');
+}
+$('sharedAngle').onchange = () => {
+  showProfileAngle();
+  drawLocal();
+  // On wide screens the adjacent cutaway can resize with the plot panel.
+  drawShell(frame);
+};
+$('polarAngle').oninput = () => {
+  showProfileAngle();
+  drawLocal();
+};
 $('view').onchange = drawLocal;
 $('mode').onchange = choose;
 $('region').onchange = () => region($('region').value);
@@ -924,7 +956,7 @@ systemDark.addEventListener('change', setTheme);
 window.addEventListener('hashchange', openGuide);
 document.querySelector('a[href="#guide"]').addEventListener('click', () => { $('guide').open = true; });
 document.addEventListener('visibilitychange', () => { past = performance.now(); });
-viewSession.remember(['mode', 'az', 'el', 'edges', 'ghost', 'stretch', 'motion', 'view', 'pulse', 'beat', 'timescale', 'speed'], () => {
+viewSession.remember(['mode', 'az', 'el', 'edges', 'ghost', 'stretch', 'motion', 'view', 'sharedAngle', 'polarAngle', 'pulse', 'beat', 'timescale', 'speed'], () => {
   if ($('panels').hidden) return null;
   return {
     order: +$('mode').value, region: $('region').value, li, ri, probe, gain, auto, playing,
@@ -933,5 +965,6 @@ viewSession.remember(['mode', 'az', 'el', 'edges', 'ghost', 'stretch', 'motion',
   };
 });
 openGuide();
+showProfileAngle();
 setTheme();
 choose();
