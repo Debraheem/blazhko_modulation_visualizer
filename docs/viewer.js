@@ -16,7 +16,7 @@ function prepare(id, width, height, ratio=1) {
   const canvas=$(id);
   if (canvas.width!==round(width*ratio)) canvas.width=round(width*ratio);
   if (canvas.height!==round(height*ratio)) canvas.height=round(height*ratio);
-  c=canvas.getContext('2d',{alpha:false});
+  c=canvas.getContext('2d',{alpha:id==='dipole'||id==='star'});
   c.setTransform(ratio,0,0,ratio,0,0);
   c.fillStyle=paper;
   c.fillRect(0,0,width,height);
@@ -68,35 +68,43 @@ function palette(colors){
   }return a
 }
 const colors=[palette(anomaly),palette(kelvin)];
-const N=464, tile=document.createElement('canvas'); tile.width=tile.height=N;
-const ctx=tile.getContext('2d'), pixels=ctx.createImageData(N,N), rgba=pixels.data;
-let zmap=new Float32Array(N*N),ymap=new Float32Array(N*N),shade=new Float32Array(N*N),dot=new Float32Array(N*N);
-const spans=[];let lastInc=-1;
-for(let j=0;j<N;j++){
-  let y=1-(j+.5)*2/N,w=sqrt(1-y*y),lo=Math.ceil(N*(1-w)*.5-.5),hi=N-lo;
-  spans.push([j*N+lo,j*N+hi]);
-  for(let i=lo;i<hi;i++){
-    let x=(i+.5)*2/N-1,k=j*N+i,z=sqrt(max(0,1-x*x-y*y));
-    zmap[k]=z;ymap[k]=y;shade[k]=.61+.39*Math.pow(z,.60);
-    rgba[4*k+3]=255;
-  }
-}
+// Draw into each visible canvas at its own pixel centers. WebKit can defer
+// drawImage from a reused canvas until a different disk has overwritten it.
+const diskSize=400;
+const diskImages=[new ImageData(diskSize,diskSize),new ImageData(diskSize,diskSize)];
+const shading=Float32Array.from({length:4097},(_,j)=>.61+.39*Math.pow(j/4096,.60));
+
 function sphere(cx,cy,r,v,kind,gain,grid){
-  const scale=26, x0=cx,y0=cy-scale*v.u*v.S*gain;
-  const pal=colors[kind],base=kind?(v.T-tMin)*2048/tRange:1024,amp=kind?v.T*v.temp*2048/tRange:v.temp*1024/temperatureSpan;
-  if(lastInc!==v.C){
-    for(let k=0;k<dot.length;k++)dot[k]=ymap[k]*v.S+zmap[k]*v.C;
-    lastInc=v.C
-  }
-  for(let [a,b] of spans){
-    for(let k=a;k<b;k++){
-      let i=3*clamp(0,2048,(base+amp*dot[k]+.5)|0),s=shade[k],m=4*k;
-      rgba[m]=pal[i]*s;rgba[m+1]=pal[i+1]*s;rgba[m+2]=pal[i+2]*s
+  const scale=26, x0=cx, y0=cy-scale*v.u*v.S*gain;
+  const image=diskImages[kind], rgba=image.data;
+  const pal=colors[kind];
+  const base=kind ? (v.T-tMin)*2048/tRange : 1024;
+  const amp=kind ? v.T*v.temp*2048/tRange : v.temp*1024/temperatureSpan;
+  const left=cx-diskSize/2, top=cy-diskSize/2;
+  // Outside the current limb, transparent pixels reveal the page background.
+  rgba.fill(0);
+  for(let j=0;j<diskSize;j++){
+    const y=(y0-top-j-.5)/r;
+    const width2=1-y*y;
+    if(width2<=0)continue;
+    const halfWidth=r*sqrt(width2);
+    const start=Math.ceil(diskSize/2-halfWidth-.5);
+    const end=diskSize-start;
+    for(let i=start;i<end;i++){
+      const x=(i+.5-diskSize/2)/r;
+      const z=sqrt(max(0,width2-x*x));
+      const mu=y*v.S+z*v.C;
+      const index=3*clamp(0,2048,round(base+amp*mu));
+      const depth=shading[round(4096*z)];
+      const m=4*(j*diskSize+i);
+      rgba[m]=pal[index]*depth;
+      rgba[m+1]=pal[index+1]*depth;
+      rgba[m+2]=pal[index+2]*depth;
+      rgba[m+3]=255;
     }
   }
-  ctx.putImageData(pixels,0,0);
+  c.putImageData(image,left,top);
   c.save();c.beginPath();c.arc(x0,y0,r,0,tau);c.clip();
-  c.drawImage(tile,x0-r-.85,y0-r-.85,2*r+1.70,2*r+1.70);
   // A translated sphere is the l=1 outline to first order. Move the
   // material grid tangentially by (xi_h - xi_r) relative to that sphere.
   function proj(t,l){
